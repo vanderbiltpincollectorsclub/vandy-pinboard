@@ -3311,7 +3311,7 @@ function challengesFor(season, club) {
     const x = Object.assign({}, lib, c, { key: c.id, lib: c.lib });
     if (!x.type) return null;
     const pin = x.pin && BY_ID[x.pin];
-    x.start = Number(c.start) || seasonStart(season); x.end = Number(c.end) || seasonEnd(season);
+    x.start = Number(c.start) || seasonStart(season); x.end = Math.min(Number(c.end) || Infinity, seasonEnd(season));  // never past its season
     x.desc = String(x.desc || "").replace("{pin}", pin ? pin.name : "featured pin");
     return x;
   }).filter(Boolean);
@@ -3422,7 +3422,8 @@ const RANKS = (() => {
   const d = Object.assign({ "Silver": 5, "Gold": 12, "Platinum": 22, "Diamond": 35, "Pin Warrior": 50 }, CLUB.rankPoints || {});  // re-check with Leo once ~30 members have logged boards
   return [["Pin Warrior", d["Pin Warrior"]], ["Diamond", d["Diamond"]], ["Platinum", d["Platinum"]], ["Gold", d["Gold"]], ["Silver", d["Silver"]], ["Bronze", 0]].map(([r, v]) => [Math.max(0, Number(v) || 0), r]);
 })();
-const rankFor = pts => (RANKS.find(([t]) => pts >= t) || [0, "Bronze"])[1];
+// goals: the rank goals saved when a season locked, so later edits never change its tiers
+const rankFor = (pts, goals) => ((goals ? RANKS.map(([t, r]) => [goals[r] != null ? Number(goals[r]) : t, r]) : RANKS).find(([t]) => pts >= t) || [0, "Bronze"])[1];
 // All time has its own fixed goals (like trophy tiers): the margins stay put, your all-time points move you between them
 const RANKS_ALL = (() => {
   const d = Object.assign({ "Silver": 15, "Gold": 35, "Platinum": 60, "Diamond": 90, "Pin Warrior": 130 }, CLUB.rankPointsAll || {});
@@ -3650,6 +3651,11 @@ class Component extends DCLogic {
     if (person && person.isMe) return this.online() ? Number(this.state.tradedNet || 0) : 0;
     return Number((person && person.traded) || 0);
   }
+  // a challenge only adds to its season if it was finished before the season ended
+  chInSeason(person, ch) {
+    const rec = person.isMe ? this.state.chDone : person.chDone, at = Number((rec || {})[ch.key]) || 0;
+    return at < seasonEnd(ch.season);
+  }
   challengeProgress(person, ch) {
     const pool = PINS.filter(p => p.year === ch.season), own = id => person.owned.has(id);
     let cur = 0, tgt = ch.n || 1;
@@ -3702,12 +3708,12 @@ class Component extends DCLogic {
   }
   // the board a season's standings use: once a season has ended, the copy the server kept at its end
   boardFor(person, year, live) {
-    if (live) return person.owned;   // what the member owns right now (counts of pins), as opposed to the saved copy that ranks use
+    if (live || (year !== "Overall" && !isLocked(year))) return person.owned;   // seasons before Spring 2027 never lock; what the member owns right now (counts of pins), as opposed to the saved copy that ranks use
     const f = year !== "Overall" && (this.state.finals || {})[year];
     const ids = f && f[person.isMe ? this.state.uid : person.id];
     if (ids) return new Set(ids);
     // a locked season (Spring 2027 on): anyone who was not in the saved copy has an empty board for it
-    if (f && seasonStart(year) >= seasonStart("Spring 2027")) return new Set();
+    if (f) return new Set();
     return person.owned;
   }
   statsFor(person, year, live) {
@@ -3723,11 +3729,11 @@ class Component extends DCLogic {
     // Rank follows points (share of all the points on offer), so a higher score never has a lower rank.
     const maxPts = officials.concat(secrets).reduce((n, p) => n + ((rt[p.id] || {}).pts || 0), 0);
     // this season's challenges: bonus points for the ones finished, and all of them count toward the points on offer
-    const chs = year === "Overall" ? [] : challengesFor(year), chPts = chs.filter(c => this.challengeProgress(person, c).done).reduce((n, c) => n + c.pts, 0);
+    const chs = year === "Overall" ? [] : challengesFor(year), chPts = chs.filter(c => this.challengeProgress(person, c).done && this.chInSeason(person, c)).reduce((n, c) => n + c.pts, 0);
     const offer = maxPts + chs.reduce((n, c) => n + c.pts, 0);
     const share = offer ? Math.min(1, (pinPts + traded * TRADE_PTS + chPts) / offer) : 0;
     // season boards use the season goals; All time uses its own, higher goals on all-time points
-    const rank = year === "Overall" ? rankForAll(pinPts + traded * TRADE_PTS + chPts) : rankFor(pinPts + traded * TRADE_PTS + chPts);
+    const rank = year === "Overall" ? rankForAll(pinPts + traded * TRADE_PTS + chPts) : rankFor(pinPts + traded * TRADE_PTS + chPts, isLocked(year) && ((this.state.finals || {})[year] || {})._ranks);
     return {
       owned: ownedOfficial.length, total: officials.length, pct, rank, share, maxPts: offer, score: pinPts + traded * TRADE_PTS + chPts, pinPts, traded, tradePts: traded * TRADE_PTS, chPts,
       rarity: ownedOfficial.reduce((s, p) => s + (p.rarity || 0), 0),
@@ -5119,7 +5125,7 @@ class Component extends DCLogic {
     return {
       revealOn: true, revealTag: "Season " + seasonNum(y) + " is here", revealName1: parts[0], revealName2: parts.slice(1).join(" "),
       revealDates: shortDate(seasonStart(y)) + " – " + shortDate(seasonEnd(y) - 1) + " · " + days + " days",
-      revealHasLast: !!last, revealLast: last ? (isLocked(prev) ? "You finished " : "You are ") + ord(last.place) + " in " + prev + " · " + last.rank : "", revealLastSub: "Your season badge is in Awards.",
+      revealHasLast: !!last, revealLast: last ? (isLocked(prev) ? "You finished " : "You are ") + ord(last.place) + " in " + prev + " · " + last.rank : "", revealLastSub: isLocked(prev) ? "Your season badge is in Awards." : "",
       revealBits: bits.map(b => ({ text: b })),
       closeReveal: () => this.setState({ revealSeen: y }, () => this.persist())
     };
@@ -5823,7 +5829,7 @@ class Component extends DCLogic {
   netSignOut() {
     const done = () => {
       setTok(""); OTHERS.length = 0;
-      try { ["vp-members", "vp-inbox", "vp-dirty"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { ["vp-members", "vp-inbox", "vp-finals", "vp-dirty"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
       this._membersSince = 0; this._inboxSince = 0; this._memberRaw = []; this._boardSig = null;
       this.setState(Object.assign(freshUser(), { stage: "email", hasAccount: false, email: "", acctEmail: "", pwHash: "", pwSalt: "", pw: "", pw2: "", uid: null,
         netMsgs: {}, netSwaps: {}, netHelp: {}, netTopics: {}, appliedSwaps: [], settingsOpen: false, settingsSec: null, displayName: "", handle: "", toast: "Signed out" }), () => this.persist());
@@ -6051,6 +6057,8 @@ class Component extends DCLogic {
       if (m && Array.isArray(m.list)) { OTHERS.length = 0; m.list.forEach(u => { if (!u.deleted) OTHERS.push(memberFrom(u)); }); this._membersSince = m.since || 0; this._memberRaw = m.list;
         // saved before member numbers existed: fetch everyone again once so cards show their number and join season
         if (m.list.some(u => !u.deleted && !("memberNo" in u))) this._membersSince = 0; }
+      const fin = JSON.parse(localStorage.getItem("vp-finals") || "null");
+      if (fin) this.setState({ finals: fin });  // locked seasons read right from the first screen, and offline
       const ib = JSON.parse(localStorage.getItem("vp-inbox") || "null");
       if (ib) { this._inboxSince = ib.since || 0; this.setState({ netMsgs: ib.messages || {}, netSwaps: ib.swaps || {}, netHelp: ib.help || {}, netTopics: ib.topics || {} }); }
     } catch (e) {}
@@ -6058,7 +6066,12 @@ class Component extends DCLogic {
   loadFinals() {
     if (!this.online() || this._finalsAt && Date.now() - this._finalsAt < 10 * 60e3) return Promise.resolve();
     this._finalsAt = Date.now();
-    return apiCall("GET", "/seasons/final").then(r => { if (r.ok && r.data && r.data.finals && JSON.stringify(r.data.finals) !== JSON.stringify(this.state.finals || {})) this.setState({ finals: r.data.finals }); });
+    return apiCall("GET", "/seasons/final").then(r => {
+      if (!r.ok || !r.data || !r.data.finals) { this._finalsAt = 0; return; }  // try again on the next sync
+      const j = JSON.stringify(r.data.finals);
+      try { localStorage.setItem("vp-finals", j); } catch (e) {}
+      if (j !== JSON.stringify(this.state.finals || {})) this.setState({ finals: r.data.finals });
+    });
   }
   syncAll(full) {
     if (!this.online()) return Promise.resolve();
@@ -6075,7 +6088,7 @@ class Component extends DCLogic {
         mr.data.members.forEach(u => { byId[u.id] = u; });
         const list = Object.values(byId).filter(u => !u.deleted);
         this._memberRaw = list; this._membersSince = Math.max(0, (mr.data.now || Date.now()) - 120000);
-        OTHERS.length = 0; list.forEach(u => OTHERS.push(memberFrom(u)));
+        OTHERS.length = 0; list.forEach(u => OTHERS.push(memberFrom(u))); _rarityMemo.sig = "";
         try { localStorage.setItem("vp-members", JSON.stringify({ since: this._membersSince, list })); } catch (e) {}
         const srvBlocked = mr.data.blocked || [];
         patch.blocked = Array.from(new Set((this.state.blocked || []).concat(srvBlocked)));
@@ -6098,7 +6111,11 @@ class Component extends DCLogic {
   }
   applyCompletedSwaps() {
     const s = this.state, me = s.uid, done = s.appliedSwaps || [];
-    const fresh = Object.values(s.netSwaps || {}).filter(w => w.status === "completed" && done.indexOf(w.id) === -1 && (w.from === me || w.to === me));
+    // Swap history is saved on the account, so a new sign-in knows which swaps already changed this board.
+    // The account keeps the latest 200 entries; swaps older than those were applied long ago.
+    const inHist = (s.history || []).map(h => /^h\d+$/.test(String(h.id)) ? Number(String(h.id).slice(1)) : 0).filter(Boolean);
+    const oldest = (s.history || []).length >= 200 && inHist.length ? Math.min(...inHist) : 0;
+    const fresh = Object.values(s.netSwaps || {}).filter(w => w.status === "completed" && done.indexOf(w.id) === -1 && inHist.indexOf(Number(w.id)) === -1 && Number(w.id) >= oldest && (w.from === me || w.to === me));
     if (!fresh.length) return;
     const owned = new Set(s.owned); let wants = (s.wants || []).slice(), extras = (s.extras || []).slice(); const counts = Object.assign({}, s.extraCounts || {});
     const hist = (s.history || []).slice();
@@ -7314,7 +7331,7 @@ class Component extends DCLogic {
           return apiCall("DELETE", "/me", {}).then(r => {
             if (!r.ok) return this.setState({ toast: r.data.error || "Couldn't delete your account. Try again with signal." });
             setTok(""); OTHERS.length = 0;
-            try { ["vp-members", "vp-inbox", "vp-dirty", SAVE_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+            try { ["vp-members", "vp-inbox", "vp-finals", "vp-dirty", SAVE_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) {}
             this._lastSnap = undefined;
             this.setState(Object.assign(modeState(true), freshUser(), { native: s.native, stage: "email", acctEmail: "", pwSalt: "", pwHash: "", pw: "", pw2: "", tab: "home", deleteOpen: false, deleteText: "", settingsOpen: false, settingsSec: null, uid: null, toast: "Your account and data were deleted" }));
           });

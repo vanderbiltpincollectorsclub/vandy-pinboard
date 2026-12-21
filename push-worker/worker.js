@@ -248,6 +248,8 @@ const fail = (status, msg, extra) => { throw new HttpError(status, msg, extra); 
 
 // Mirrors the app's rarity table: a pin's points follow how many active members own it (tiers fixed, blended with the officers' starting guess)
 const RARITY_TIERS = [[0.04, 8], [0.10, 5], [0.25, 3], [0.50, 2], [1.01, 1]];
+const LOCK_FROM = "2027-01-01";  // seasons starting from here (Spring 2027 on) lock when they end
+const RANK_GOALS = { "Silver": 5, "Gold": 12, "Platinum": 22, "Diamond": 35, "Pin Warrior": 50 };  // the app's defaults
 const START_SHARE = { 1: 0.6, 1.5: 0.3, 2: 0.12 };
 function rarityPoints(pins, boards) {
   pins = pins.filter(p => !p.hidden);
@@ -319,7 +321,8 @@ export class Club {
 
   limit(key, max, windowMs) {
     const since = Date.now() - windowMs;
-    this.run("DELETE FROM hits WHERE t < ?", Date.now() - 24 * HOUR);
+    // match and weekly nudges look back up to 7 days, so those are kept longer
+    this.run("DELETE FROM hits WHERE t < ? AND (t < ? OR (k NOT LIKE 'match:%' AND k NOT LIKE 'weekly:%'))", Date.now() - 24 * HOUR, Date.now() - 8 * 24 * HOUR);
     const n = this.row("SELECT COUNT(*) AS n FROM hits WHERE k = ? AND t > ?", key, since).n;
     if (n >= max) fail(429, "Too many tries. Wait a few minutes and try again.");
     this.run("INSERT INTO hits (k, t) VALUES (?, ?)", key, Date.now());
@@ -356,7 +359,8 @@ export class Club {
         const pair = [giver, taker].sort().join("|") + ":" + giver;
         if (fresh.length && !(pairLast[pair] && w.updated - pairLast[pair] < WEEK)) {
           counts[giver] = (counts[giver] || 0) + 1; pairLast[pair] = w.updated;
-          (times[giver] = times[giver] || []).push(w.updated);  // when each counted trade happened (for seasons and challenges) fresh.forEach(p => mine.add(p + ">" + taker));
+          (times[giver] = times[giver] || []).push(w.updated);  // when each counted trade happened (for seasons and challenges)
+          fresh.forEach(p => mine.add(p + ">" + taker));
         }
         const g = gotFrom[taker + ">" + giver] = gotFrom[taker + ">" + giver] || new Set(); pins.forEach(p => g.add(p));
       }
@@ -463,7 +467,8 @@ export class Club {
   backupDump() {
     const t = name => this.rows("SELECT * FROM " + name);
     return { at: Date.now(), users: t("users"), messages: t("messages"), swaps: t("swaps"), topics: t("topics"), reports: t("reports"),
-      help: t("help"), blocks: t("blocks"), mutes: t("mutes"), board_history: t("board_history") };
+      help: t("help"), blocks: t("blocks"), mutes: t("mutes"), board_history: t("board_history"),
+      season_final: t("season_final"), chdone: t("chdone"), wishes: t("wishes") };
   }
   setTopic(x, y, pin, t) {
     const [a, b] = x < y ? [x, y] : [y, x];
@@ -508,14 +513,16 @@ export class Club {
   async freezeSeasons() {
     const club = await this.club(), now = Date.now(), done = [];
     for (const [name, d] of Object.entries(club.seasonDates || {})) {
-      if (!okDate((d || [])[1])) continue;
+      if (!okDate((d || [])[0]) || !okDate((d || [])[1]) || d[0] < LOCK_FROM) continue;  // seasons before Spring 2027 stay live
       const end = clubInstant(d[1], "00:00") + 864e5;  // end of the last day, Nashville
       if (now < end || now - end > 14 * 864e5) continue;
       if (this.row("SELECT COUNT(*) AS n FROM season_final WHERE season = ?", name).n) continue;
-      const users = this.rows("SELECT id, owned FROM users WHERE deleted = 0");
+      const users = this.rows("SELECT id, owned, verified FROM users WHERE deleted = 0");
       for (const u of users) this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, ?, ?, ?)", name, u.id, u.owned || "[]", now);
       // freeze what each pin was worth at the end of the season too, so later pins never change its scores
-      this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, '_pts', ?, ?)", name, JSON.stringify(rarityPoints(club.pins || [], users.map(u => parse(u.owned, [])))), now);
+      this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, '_pts', ?, ?)", name, JSON.stringify(rarityPoints(club.pins || [], users.filter(u => !this.emailOn() || u.verified).map(u => parse(u.owned, [])))), now);  // same members the app shows
+      // and the rank goals, so changing them later never changes a finished season's tiers
+      this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, '_ranks', ?, ?)", name, JSON.stringify(Object.assign({}, RANK_GOALS, club.rankPoints || {})), now);
       done.push(name);
     }
     return { frozen: done };
@@ -524,7 +531,9 @@ export class Club {
   // Same rules as challengeProgress() in the app.
   async checkChallenges(uid) {
     const club = await this.club(), now = Date.now();
-    const live = (club.challenges || []).filter(c => c && c.id && c.type && (Number(c.start) || 0) <= now && now < (Number(c.end) || 0));
+    // a challenge never runs past the end of its season
+    const sEnd = c => { const d = (club.seasonDates || {})[c.season]; return d && okDate(d[1]) ? clubInstant(d[1], "00:00") + 864e5 : Infinity; };
+    const live = (club.challenges || []).filter(c => c && c.id && c.type && (Number(c.start) || 0) <= now && now < Math.min(Number(c.end) || 0, sEnd(c)));
     if (!live.length) return;
     const u = this.row("SELECT * FROM users WHERE id = ? AND deleted = 0", uid); if (!u) return;
     const done = this.chDoneFor(uid), owned = new Set(parse(u.owned, [])), pins = club.pins || [];
