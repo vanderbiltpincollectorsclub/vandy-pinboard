@@ -4913,7 +4913,7 @@ class Component extends DCLogic {
       pctDeg: st.pct.toFixed(1) + "%",
       myOwned: st.owned, myTotal: st.total, myPct: st.pct.toFixed(0),
       myRank: ss.rank, myRankBg: RANK_BG[ss.rank], myRankFg: RANK_COLOR[ss.rank], myScore: ss.score,
-      myMissing: (ss.total - ss.owned) + (ss.secretTotal - ss.secretOwned),  // this season, like the rest of Home
+      myMissing: PINS.filter(p => p.year === CUR_SEASON && !s.owned.has(p.id)).length,  // this season, counted the same way as the Collection list
       ...(aw => ({ myAwardsEarned: aw.filter(a => a.earned).length, myAwardsTotal: aw.length }))(this.awards()),
       goAwards: () => this.setState({ tab: "profile", viewId: null }, () => setTimeout(() => { const e = document.getElementById("vp-awards"); if (e) e.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80)),
       mySecretOwned: st.secretOwned, mySecretTotal: st.secretTotal, myTraded: ss.traded, goTrade: () => this.setState({ tab: "trade" }),
