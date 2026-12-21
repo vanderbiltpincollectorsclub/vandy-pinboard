@@ -184,6 +184,7 @@
 - **Trading cards.** On hold until Leo sends his changes.
 - **Home Screen widgets** (needs a real App Store app; the Home Screen web app can't do widgets). Ideas: countdown to the next drop, your rank and points, season countdown.
 - **Membership card in Apple Wallet.** Needs an Apple Developer account ($99/year), so it waits for the App Store. The card already has what a pass needs: name, member number, "Since" season, QR code.
+- **Friends and activity feed** (after launch). Mocked on 2026-12-21: latest three items on Home, a feed of new pins, swaps, ranks and challenges with claps and "Offer a swap", a friends list, and privacy toggles. No comments. Suggested start: one club-wide feed without friend requests, grouping bulk adds ("Alex added 14 pins").
 
 ## Waiting on
 - Official pin art for all pins (the 15 newest pins use temporary photos).
