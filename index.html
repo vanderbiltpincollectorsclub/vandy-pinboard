@@ -3404,6 +3404,7 @@ function seasonNext(y) { const m = /^(Fall|Spring) (\d{4})$/.exec(y || ""); if (
 const shortDate = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
 const CUR_SEASON = seasonOf(Date.now());
 const inBreak = () => Date.now() >= seasonEnd(CUR_SEASON);  // between seasons
+const lateBreak = () => inBreak() && Date.now() - seasonEnd(CUR_SEASON) > 7 * 864e5;  // a week into the break: Home and Ranks turn to All time
 // "12 days", "2d 5h", "3h 20m": how long until t
 function untilText(t) {
   const m = Math.max(0, Math.round((t - Date.now()) / 60000)), h = Math.floor(m / 60), d = Math.floor(h / 24);
@@ -4769,7 +4770,7 @@ class Component extends DCLogic {
   leadVals() {
     const s = this.state;
     const medals = { 1: "①", 2: "②", 3: "③" };
-    const ly = YEARS.indexOf(s.leadYear) > -1 ? s.leadYear : CUR_SEASON;
+    const ly = YEARS.indexOf(s.leadYear) > -1 ? s.leadYear : (lateBreak() ? "Overall" : CUR_SEASON);
     const byScore = true, leadBoard = this.board(ly, "score");
     const topScore = Math.max(0, ...leadBoard.map(r => r.s.score));
     const leadQ = (s.leadQuery || "").trim().toLowerCase().replace(/^@/, "");
@@ -4906,7 +4907,7 @@ class Component extends DCLogic {
       })(),
       // Season tracker on the Leaderboard card: season, countdown and how far through it; during a break, the final standings
       ...(() => {
-        const brk = inBreak(), late1 = brk && Date.now() - seasonEnd(CUR_SEASON) > 7 * 864e5, nx = upcomingSeason(Date.now()), a = seasonStart(CUR_SEASON), b = seasonEnd(CUR_SEASON), late = !brk && b - Date.now() < 3 * 864e5;
+        const brk = inBreak(), late1 = lateBreak(), nx = upcomingSeason(Date.now()), a = seasonStart(CUR_SEASON), b = seasonEnd(CUR_SEASON), late = !brk && b - Date.now() < 3 * 864e5;
         const ord = k => k + (k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th");
         return {
           stLate: late1, stNotLate: !late1, allOwned: st.owned, allTotal: st.total, allPct: Math.max(2, st.pct).toFixed(1) + "%",
