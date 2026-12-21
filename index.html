@@ -4915,11 +4915,11 @@ class Component extends DCLogic {
         const ord = k => k + (k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th");
         return {
           stLate: late1, stNotLate: !late1, allOwned: st.owned, allTotal: st.total, allPct: Math.max(2, st.pct).toFixed(1) + "%",
-          stTag: late1 ? "All time" : "Season " + seasonNum(CUR_SEASON) + " · " + (brk ? (isLocked(CUR_SEASON) ? "Final" : "Live") : CUR_SEASON),
+          stTag: late1 ? "All time" : "Season " + seasonNum(CUR_SEASON) + " · " + (brk ? "Final" : CUR_SEASON),
           stChip: brk ? (nx ? nx.replace(/ \d{4}$/, "") + " in " + untilText(seasonStart(nx)).replace(/ days$/, "d") : "Season over") : untilText(b).replace(/ days$/, "d") + " left",
           stChipBg: brk || late ? "var(--gold)" : "rgba(255,255,255,.12)", stChipFg: brk || late ? "var(--on-gold)" : "#E0C48A",
           stShowLine: brk || !(ss.score > 0 && rows.length > 1),
-          stLine: brk ? (late1 ? CUR_SEASON + " · " + ss.rank + " · " + ss.score + " pt" + (ss.score === 1 ? "" : "s") : (isLocked(CUR_SEASON) ? "You finished " : "You are ") + ord(mine.place) + " in " + CUR_SEASON) : ss.score <= 0 ? "No points yet. Trade or collect " + CUR_SEASON + " pins to score." : rows.length <= 1 ? "In first place" : "of " + rows.length + " collectors · " + ss.score + " pt" + (ss.score === 1 ? "" : "s"),
+          stLine: brk ? (late1 ? CUR_SEASON + " · " + ss.rank + " · " + ss.score + " pt" + (ss.score === 1 ? "" : "s") : "You finished " + ord(mine.place) + " in " + CUR_SEASON) : ss.score <= 0 ? "No points yet. Trade or collect " + CUR_SEASON + " pins to score." : rows.length <= 1 ? "In first place" : "of " + rows.length + " collectors · " + ss.score + " pt" + (ss.score === 1 ? "" : "s"),
           stPlace: !brk && ss.score <= 0 ? "–" : "#" + mine.place, stPts: ss.score + " pt" + (ss.score === 1 ? "" : "s"),
           stAhead: !brk && !!(ahead || (ss.score > 0 && rows.some(r => r.place > mine.place))), stLive: !brk, stBreak: brk,
           stElapsed: Math.max(2, Math.min(100, Math.round(100 * (Date.now() - a) / Math.max(1, b - a)))) + "%", stFrom: shortDate(a), stTo: shortDate(b - 1),
