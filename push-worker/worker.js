@@ -13,7 +13,7 @@
 //
 // Bindings (set in Cloudflare dashboard or wrangler.toml):
 //   KV namespace  -> PUSH
-//   Variable      -> SITE   e.g. "https://leosilver6.github.io/vandy-pinboard/"  (where club.json lives)
+//   Variable      -> SITE   e.g. "https://vanderbiltpincollectorsclub.github.io/vandy-pinboard/"  (where club.json lives)
 
 const BATCH = 40;                       // phones per minute (free plan allows 50 outgoing requests)
 const CLUB_TZ = "America/Chicago";
