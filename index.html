@@ -1063,38 +1063,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <sc-if value="{{ awardsMore }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleAwardsAll }}" data-g="glassbtn" style="width:100%;height:44px;margin:-8px 0 22px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">{{ awardsMoreLabel }}</button></sc-if>
 
 <div style="display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px">
-<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Looking for</div>
-<button onClick="{{ editWants }}" style="border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;color:var(--gold-deep);cursor:pointer">{{ wantEditLabel }}</button>
-</div>
-<sc-if value="{{ hasMyWants }}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin:0 -20px;padding-left:20px;padding-right:20px">
-<sc-for list="{{ myWants }}" as="t" hint-placeholder-count="4">
-<div onClick="{{ t.open }}" style="width:76px;flex:none;cursor:pointer">
-<div style="width:76px;height:76px;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.08))"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
-</div>
-</sc-for>
-</div>
-</sc-if>
-<sc-if value="{{ noMyWants }}" hint-placeholder-val="{{ true }}">
-<div data-g="card" style="padding:16px;border-radius:22px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">None yet</div>
-</sc-if>
-<div style="display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px">
-<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Up for trade</div>
-<button onClick="{{ editExtras }}" style="border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;color:var(--gold-deep);cursor:pointer">{{ extraEditLabel }}</button>
-</div>
-<sc-if value="{{ hasMyExtras }}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin:0 -20px;padding-left:20px;padding-right:20px">
-<sc-for list="{{ myExtras }}" as="t" hint-placeholder-count="4">
-<div onClick="{{ t.open }}" style="width:76px;flex:none;cursor:pointer">
-<div style="position:relative;width:76px;height:76px;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.08))"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ t.multi }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:4px;bottom:4px;padding:1px 6px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-size:10.5px;font-weight:800">×{{ t.count }}</div></sc-if></div>
-</div>
-</sc-for>
-</div>
-</sc-if>
-<sc-if value="{{ noMyExtras }}" hint-placeholder-val="{{ true }}">
-<div data-g="card" style="padding:16px;border-radius:22px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">None yet</div>
-</sc-if>
-<div style="display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Swap history</div>
 <div style="display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink4)">
 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
