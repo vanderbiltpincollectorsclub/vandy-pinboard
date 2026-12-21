@@ -2027,7 +2027,7 @@ Only you see this
 <div style="position:relative;border-radius:18px;padding:20px;color:#1C1C1C;background:linear-gradient(125deg,#DCC488 0%,#FEEEB6 38%,#B49248 62%,#EAD9A6 100%);overflow:hidden">
 <div style="display:flex;align-items:center;gap:16px">
 <div style="width:70px;height:70px;flex:none;border-radius:999px;background:{{ recapCoinBg }};display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.3)"><div style="width:52px;height:52px;border-radius:999px;background:#1C1C1C;color:{{ recapCoinFg }};display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:28px">{{ recapPlace }}</div></div>
-<div style="min-width:0"><div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.7">Finished</div><div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.05">{{ recapPlaceText }}</div><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ recapWho }}</div></div>
+<div style="min-width:0"><div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.7">{{ recapTag }}</div><div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.05">{{ recapPlaceText }}</div><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ recapWho }}</div></div>
 </div>
 <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px"><div style="font-family:'Oswald',sans-serif;font-size:44px;line-height:1">{{ recapScore }} <span style="font-size:18px;opacity:.7">pts</span></div><div style="text-align:right;font-size:12px;font-weight:700;opacity:.7">{{ recapTop }}<br>{{ recapTopSub }}</div></div>
 </div>
@@ -3404,6 +3404,8 @@ function seasonNext(y) { const m = /^(Fall|Spring) (\d{4})$/.exec(y || ""); if (
 const shortDate = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
 const CUR_SEASON = seasonOf(Date.now());
 const inBreak = () => Date.now() >= seasonEnd(CUR_SEASON);  // between seasons
+// Seasons from Spring 2027 on lock when they end; the first three stay live, like All time
+const isLocked = y => seasonStart(y) >= seasonStart("Spring 2027");
 const lateBreak = () => inBreak() && Date.now() - seasonEnd(CUR_SEASON) > 7 * 864e5;  // a week into the break: Home and Ranks turn to All time
 // "12 days", "2d 5h", "3h 20m": how long until t
 function untilText(t) {
@@ -3712,7 +3714,9 @@ class Component extends DCLogic {
     const officials = year === "Overall" ? OFFICIAL : OFFICIAL.filter(p => p.year === year);
     const secrets = year === "Overall" ? SECRET : SECRET.filter(p => p.year === year);
     const own = this.boardFor(person, year, live), ownedOfficial = officials.filter(p => own.has(p.id));
-    const rt = rarityTable(this.everyone());
+    // a locked season (Spring 2027 on) keeps the pin values saved at its end, so pins logged later never change its scores
+    const fz = !live && year !== "Overall" && isLocked(year) && ((this.state.finals || {})[year] || {})._pts;
+    const rt = fz ? new Proxy(rarityTable(this.everyone()), { get: (t, k) => fz[k] != null ? { pts: fz[k] } : t[k] }) : rarityTable(this.everyone());
     const score = officials.concat(secrets).filter(p => own.has(p.id)).reduce((n, p) => n + ((rt[p.id] || {}).pts || 0), 0);
     const traded = this.tradedCount(person, year), pinPts = score;
     const pct = officials.length ? (ownedOfficial.length / officials.length) * 100 : 0;
@@ -4567,7 +4571,7 @@ class Component extends DCLogic {
       const rows = this.board(y, "score"), r = rows.find(x => x.person.id === P.id || (x.person.isMe && me));
       if (!r || r.s.score <= 0) return;
       const short = (/^(Fall|Spring) /.test(y) ? y.charAt(0) : "") + "’" + y.slice(-2);
-      list.push({ id: "fin-" + y, mark: r.place <= 3 ? "#" + r.place : short, name: y + " · " + r.s.rank, req: "Finished #" + r.place + " of " + rows.length + " in Season " + seasonNum(y), earned: true, cur: 1, tgt: 1, type: "finish", value: 0, season: y,
+      list.push({ id: "fin-" + y, mark: r.place <= 3 ? "#" + r.place : short, name: y + " · " + r.s.rank, req: (isLocked(y) ? "Finished #" : "Ranked #") + r.place + " of " + rows.length + " in Season " + seasonNum(y), earned: true, cur: 1, tgt: 1, type: "finish", value: 0, season: y,
         seasonIdx: (CLUB.seasons || []).slice().reverse().indexOf(y), icon: "", image: "", metal: r.s.rank === "Bronze" ? "bronze" : r.s.rank === "Silver" ? "silver" : "gold" });
     });
     // season challenge badges appear only for people who earned them
@@ -4789,9 +4793,9 @@ class Component extends DCLogic {
           leadMeTitle: unit(mine ? val(mine) : 0),
           leadMeSub: (() => {
             const ended = ly !== "Overall" && Date.now() >= seasonEnd(ly);
-            if (!mine || val(mine) <= 0) return ended ? "Final standings" : "Trade or collect to score";
-            if (ahead) return (ended ? "Finished " : "") + unit(Math.max(0, val(ahead) - val(mine))) + " behind " + ahead.person.name;
-            return ended ? "Finished in first place" : "In first place";
+            if (!mine || val(mine) <= 0) return ended ? (isLocked(ly) ? "Final standings" : "Live standings") : "Trade or collect to score";
+            if (ahead) return (ended && isLocked(ly) ? "Finished " : "") + unit(Math.max(0, val(ahead) - val(mine))) + " behind " + ahead.person.name;
+            return ended && isLocked(ly) ? "Finished in first place" : "In first place";
           })()
         };
       })(),
@@ -4802,7 +4806,7 @@ class Component extends DCLogic {
         if (ly === "Overall") return { hasCountdown: false };
         if (now < end && now >= seasonStart(ly)) return { hasCountdown: true, countdown: "Ends in " + untilText(end), cdBg: end - now < 3 * 864e5 ? "var(--gold)" : "rgba(255,255,255,.14)", cdFg: end - now < 3 * 864e5 ? "var(--on-gold)" : "#ffffff" };
         if (ly === CUR_SEASON && nx) return { hasCountdown: true, countdown: nx.replace(/ \d{4}$/, "") + " in " + untilText(seasonStart(nx)).replace(/ days$/, "d"), cdBg: "var(--gold)", cdFg: "var(--on-gold)" };
-        return { hasCountdown: true, countdown: "Final", cdBg: "rgba(255,255,255,.14)", cdFg: "#ffffff" };
+        return { hasCountdown: true, countdown: isLocked(ly) ? "Final" : "Live", cdBg: "rgba(255,255,255,.14)", cdFg: "#ffffff" };
       })(),
       leadSeasonLabel: seasonName(ly), leadSeasonVal: ly, leadSeasonShort: ly.replace(/^(\d{4})-(\d{2})$/, "$1–$2"),
       leadSeasonOpts: SEASONS.concat("Overall").map(y => ({ v: y, label: seasonName(y) })),
@@ -4911,11 +4915,11 @@ class Component extends DCLogic {
         const ord = k => k + (k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th");
         return {
           stLate: late1, stNotLate: !late1, allOwned: st.owned, allTotal: st.total, allPct: Math.max(2, st.pct).toFixed(1) + "%",
-          stTag: late1 ? "All time" : "Season " + seasonNum(CUR_SEASON) + " · " + (brk ? "Final" : CUR_SEASON),
+          stTag: late1 ? "All time" : "Season " + seasonNum(CUR_SEASON) + " · " + (brk ? (isLocked(CUR_SEASON) ? "Final" : "Live") : CUR_SEASON),
           stChip: brk ? (nx ? nx.replace(/ \d{4}$/, "") + " in " + untilText(seasonStart(nx)).replace(/ days$/, "d") : "Season over") : untilText(b).replace(/ days$/, "d") + " left",
           stChipBg: brk || late ? "var(--gold)" : "rgba(255,255,255,.12)", stChipFg: brk || late ? "var(--on-gold)" : "#E0C48A",
           stShowLine: brk || !(ss.score > 0 && rows.length > 1),
-          stLine: brk ? (late1 ? CUR_SEASON + " · " + ss.rank + " · " + ss.score + " pt" + (ss.score === 1 ? "" : "s") : "You finished " + ord(mine.place) + " in " + CUR_SEASON) : ss.score <= 0 ? "No points yet. Trade or collect " + CUR_SEASON + " pins to score." : rows.length <= 1 ? "In first place" : "of " + rows.length + " collectors · " + ss.score + " pt" + (ss.score === 1 ? "" : "s"),
+          stLine: brk ? (late1 ? CUR_SEASON + " · " + ss.rank + " · " + ss.score + " pt" + (ss.score === 1 ? "" : "s") : (isLocked(CUR_SEASON) ? "You finished " : "You are ") + ord(mine.place) + " in " + CUR_SEASON) : ss.score <= 0 ? "No points yet. Trade or collect " + CUR_SEASON + " pins to score." : rows.length <= 1 ? "In first place" : "of " + rows.length + " collectors · " + ss.score + " pt" + (ss.score === 1 ? "" : "s"),
           stPlace: !brk && ss.score <= 0 ? "–" : "#" + mine.place, stPts: ss.score + " pt" + (ss.score === 1 ? "" : "s"),
           stAhead: !brk && !!(ahead || (ss.score > 0 && rows.some(r => r.place > mine.place))), stLive: !brk, stBreak: brk,
           stElapsed: Math.max(2, Math.min(100, Math.round(100 * (Date.now() - a) / Math.max(1, b - a)))) + "%", stFrom: shortDate(a), stTo: shortDate(b - 1),
@@ -5049,7 +5053,7 @@ class Component extends DCLogic {
     const top = Math.max(1, Math.ceil(100 * R.place / R.n)), coin = R.place <= 3 ? PLACE_COIN[R.place] : ["#5A5A5A", "#3A3A3A", "#1C1C1C"];
     const nP = R.pins.length, nA = R.aw.length;
     return {
-      recapOn: true, recapSeason: y, recapPlace: R.place, recapPlaceText: ord(R.place) + " of " + R.n, recapWho: (s.displayName || "You") + " · " + R.rank + " rank",
+      recapOn: true, recapSeason: y, recapPlace: R.place, recapTag: isLocked(y) ? "Finished" : "Standing", recapPlaceText: ord(R.place) + " of " + R.n, recapWho: (s.displayName || "You") + " · " + R.rank + " rank",
       recapScore: R.score, recapTop: top <= 50 ? "Top " + top + "%" : "", recapTopSub: top <= 50 ? "of collectors" : "",
       recapCoinBg: "radial-gradient(circle at 35% 30%, " + coin[0] + ", " + coin[1] + " 60%, " + coin[2] + ")", recapCoinFg: R.place <= 3 ? coin[0] : "#F5F3EF",
       recapPinsN: nP, recapPinsLab: nP === 1 ? "New pin" : "New pins", recapTrades: R.traded, recapTradesLab: R.traded === 1 ? "Trade" : "Trades", recapAwardsN: nA, recapAwardsLab: nA === 1 ? "Award" : "Awards",
@@ -5115,7 +5119,7 @@ class Component extends DCLogic {
     return {
       revealOn: true, revealTag: "Season " + seasonNum(y) + " is here", revealName1: parts[0], revealName2: parts.slice(1).join(" "),
       revealDates: shortDate(seasonStart(y)) + " – " + shortDate(seasonEnd(y) - 1) + " · " + days + " days",
-      revealHasLast: !!last, revealLast: last ? "You finished " + ord(last.place) + " in " + prev + " · " + last.rank : "", revealLastSub: "Your season badge is in Awards.",
+      revealHasLast: !!last, revealLast: last ? (isLocked(prev) ? "You finished " : "You are ") + ord(last.place) + " in " + prev + " · " + last.rank : "", revealLastSub: "Your season badge is in Awards.",
       revealBits: bits.map(b => ({ text: b })),
       closeReveal: () => this.setState({ revealSeen: y }, () => this.persist())
     };

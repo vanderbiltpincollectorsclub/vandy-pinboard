@@ -246,6 +246,20 @@ async function sha256(text) { return b64u(await crypto.subtle.digest("SHA-256", 
 class HttpError extends Error { constructor(status, msg, extra) { super(msg); this.status = status; this.extra = extra; } }
 const fail = (status, msg, extra) => { throw new HttpError(status, msg, extra); };
 
+// Mirrors the app's rarity table: a pin's points follow how many active members own it (tiers fixed, blended with the officers' starting guess)
+const RARITY_TIERS = [[0.04, 8], [0.10, 5], [0.25, 3], [0.50, 2], [1.01, 1]];
+const START_SHARE = { 1: 0.6, 1.5: 0.3, 2: 0.12 };
+function rarityPoints(pins, boards) {
+  pins = pins.filter(p => !p.hidden);
+  const official = new Set(pins.filter(p => !p.secret).map(p => p.id));
+  const active = boards.filter(b => b.some(id => official.has(id))), n = active.length, w = Math.max(0, Math.min(1, (n - 1) / 19)), out = {};
+  for (const p of pins) {
+    const owners = active.filter(b => b.includes(p.id)).length, live = n ? owners / n : 0;
+    const start = p.secret ? 0.15 : START_SHARE[p.rarity] != null ? START_SHARE[p.rarity] : 0.4, share = w * live + (1 - w) * start;
+    out[p.id] = (RARITY_TIERS.find(t => share < t[0]) || RARITY_TIERS[4])[1];
+  }
+  return out;
+}
 export class Club {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env; this.sql = ctx.storage.sql;
@@ -498,7 +512,10 @@ export class Club {
       const end = clubInstant(d[1], "00:00") + 864e5;  // end of the last day, Nashville
       if (now < end || now - end > 14 * 864e5) continue;
       if (this.row("SELECT COUNT(*) AS n FROM season_final WHERE season = ?", name).n) continue;
-      for (const u of this.rows("SELECT id, owned FROM users WHERE deleted = 0")) this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, ?, ?, ?)", name, u.id, u.owned || "[]", now);
+      const users = this.rows("SELECT id, owned FROM users WHERE deleted = 0");
+      for (const u of users) this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, ?, ?, ?)", name, u.id, u.owned || "[]", now);
+      // freeze what each pin was worth at the end of the season too, so later pins never change its scores
+      this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, '_pts', ?, ?)", name, JSON.stringify(rarityPoints(club.pins || [], users.map(u => parse(u.owned, [])))), now);
       done.push(name);
     }
     return { frozen: done };
