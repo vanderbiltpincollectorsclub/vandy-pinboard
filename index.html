@@ -3728,7 +3728,10 @@ class Component extends DCLogic {
   boardFor(person, year) {
     const f = year !== "Overall" && (this.state.finals || {})[year];
     const ids = f && f[person.isMe ? this.state.uid : person.id];
-    return ids ? new Set(ids) : person.owned;
+    if (ids) return new Set(ids);
+    // a locked season (Spring 2027 on): anyone who was not in the saved copy has an empty board for it
+    if (f && seasonStart(year) >= seasonStart("Spring 2027")) return new Set();
+    return person.owned;
   }
   statsFor(person, year) {
     const officials = year === "Overall" ? OFFICIAL : OFFICIAL.filter(p => p.year === year);
