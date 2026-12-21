@@ -3727,7 +3727,8 @@ class Component extends DCLogic {
     };
   }
   // the board a season's standings use: once a season has ended, the copy the server kept at its end
-  boardFor(person, year) {
+  boardFor(person, year, live) {
+    if (live) return person.owned;   // what the member owns right now (counts of pins), as opposed to the saved copy that ranks use
     const f = year !== "Overall" && (this.state.finals || {})[year];
     const ids = f && f[person.isMe ? this.state.uid : person.id];
     if (ids) return new Set(ids);
@@ -3735,10 +3736,10 @@ class Component extends DCLogic {
     if (f && seasonStart(year) >= seasonStart("Spring 2027")) return new Set();
     return person.owned;
   }
-  statsFor(person, year) {
+  statsFor(person, year, live) {
     const officials = year === "Overall" ? OFFICIAL : OFFICIAL.filter(p => p.year === year);
     const secrets = year === "Overall" ? SECRET : SECRET.filter(p => p.year === year);
-    const own = this.boardFor(person, year), ownedOfficial = officials.filter(p => own.has(p.id));
+    const own = this.boardFor(person, year, live), ownedOfficial = officials.filter(p => own.has(p.id));
     const rt = rarityTable(this.everyone());
     const score = officials.concat(secrets).filter(p => own.has(p.id)).reduce((n, p) => n + ((rt[p.id] || {}).pts || 0), 0);
     const traded = this.tradedCount(person, year), pinPts = score;
@@ -4013,7 +4014,7 @@ class Component extends DCLogic {
 
   collVals() {
     const s = this.state;
-    const st = this.statsFor(this.me(), s.year);
+    const st = this.statsFor(this.me(), s.year, true);
     const yearPool = s.year === "Overall" ? PINS : PINS.filter(p => p.year === s.year);
     const q = (s.query || "").trim().toLowerCase();
     const own = s.ownFilter || "All";
@@ -4061,7 +4062,7 @@ class Component extends DCLogic {
         fg: s.year === y ? "var(--ink)" : "var(--ink3)",
         pick: () => this.setState({ year: y })
       })),
-      collOwned: st.owned, collTotal: st.total, collPct: st.pct.toFixed(0), collScore: st.score,
+      collOwned: st.owned, collTotal: st.total, collPct: st.pct.toFixed(0), collScore: this.statsFor(this.me(), s.year).score,
       collPctW: st.pct.toFixed(1) + "%",
       collRank: st.rank, collRankBg: RANK_BG[st.rank], collRankFg: RANK_COLOR[st.rank],
       collSecretOwned: st.secretOwned, collSecretTotal: st.secretTotal,
@@ -4580,7 +4581,7 @@ class Component extends DCLogic {
       const official = PINS.filter(p => !p.secret).length;
       if (r.type === "percent") { tgt = Math.ceil(official * Number(r.value || 100) / 100); cur = st.owned; }
       else if (r.type === "secrets") { tgt = Number(r.value || 1); cur = st.secretOwned; }
-      else if (r.type === "season") { const ss = this.statsFor(P, String(r.season)); tgt = ss.total || 1; cur = ss.owned; }
+      else if (r.type === "season") { const ss = this.statsFor(P, String(r.season), true); tgt = ss.total || 1; cur = ss.owned; }
       else if (r.type === "swaps") { tgt = Number(r.value || 1); cur = swapsDone; }
       else if (r.type === "pins") { tgt = Math.min(Number(r.value) || Infinity, (r.pins || []).length) || 1; cur = (r.pins || []).filter(id => owned.has(id)).length; }
       else if (r.type === "count") { tgt = Number(r.value || 1); cur = PINS.filter(p => owned.has(p.id) && !p.secret).length; }
@@ -4646,7 +4647,7 @@ class Component extends DCLogic {
   profileVals() {
     const s = this.state;
     const me = this.me();
-    const st = this.statsFor(me, CUR_SEASON), all = this.statsFor(me, "Overall"); // rank, place and points reset each season
+    const st = this.statsFor(me, CUR_SEASON), all = this.statsFor(me, "Overall"), stNow = this.statsFor(me, CUR_SEASON, true); // rank, place and points reset each season
     const pAll = s.profView === "all", py = pAll ? "Overall" : CUR_SEASON;
     const place = this.board(py).find(r => r.person.isMe).place;
     const fav = s.favoritePin && s.owned.has(s.favoritePin) ? BY_ID[s.favoritePin] : null;
@@ -4668,9 +4669,9 @@ class Component extends DCLogic {
       profInitial: me.name.charAt(0).toUpperCase(),
       profAvatar: fav ? fav.img : "", profHasAvatar: !!fav, profNoAvatar: !fav,
       profFavName: fav ? fav.name : "No favorite pin yet",
-      profOwned: (pAll ? all : st).owned, profTotal: all.total, profPct: all.pct.toFixed(0),
+      profOwned: (pAll ? all : stNow).owned, profTotal: all.total, profPct: all.pct.toFixed(0),
       profRank: st.rank, profRankBg: RANK_BG[st.rank], profRankFg: RANK_COLOR[st.rank],
-      profSecret: (pAll ? all : st).secretOwned, profSecretTotal: all.secretTotal, profPlace: place,
+      profSecret: (pAll ? all : stNow).secretOwned, profSecretTotal: all.secretTotal, profPlace: place,
       profViewOpts: [["season", seasonName(CUR_SEASON)], ["all", "All time"]].map(([k, l]) => { const on = (s.profView || "season") === k; return { label: l, bg: on ? "var(--bg)" : "transparent", fg: on ? "var(--ink)" : "var(--ink3)", sh: on ? "0 1px 4px rgba(28,28,28,.12)" : "none", pick: () => this.setState({ profView: k }) }; }),
       awardsEarned: awards.filter(a => a.earned).length, awardsTotal: awards.length,
       // your profile shows 9 awards: earned ones first (similar awards side by side), the ones still in progress after; tap to see the rest
