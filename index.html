@@ -288,6 +288,8 @@ button,a,input,textarea,[role=button]{transition:background-color .17s ease,bord
 
 .vp-pressed{transform:scale(.975)!important;transition:transform .12s cubic-bezier(.2,.8,.3,1)!important}
 .vp-pressed-sm{transform:scale(.94)!important;transition:transform .12s cubic-bezier(.2,.8,.3,1)!important}
+/* the ticket is drawn with masks and exact lines: dim it on press instead of scaling it */
+.vp-tk.vp-pressed,.vp-tk.vp-pressed-sm,.vp-tk .vp-pressed,.vp-tk .vp-pressed-sm{transform:none!important;opacity:.82;transition:opacity .12s ease!important}
 #appscroll{-webkit-overflow-scrolling:touch}
 #appscroll > div > :first-child:not([data-g="hero"]):not(.mc){opacity:var(--vp-bigop,1)}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -493,7 +495,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 
 <div style="display:flex;gap:10px;margin-bottom:14px">
-<div onClick="{{ goCollection }}" style="flex:1;min-width:0;background:var(--surface);border-radius:24px;padding:16px 14px;cursor:pointer">
+<div onClick="{{ goMissing }}" style="flex:1;min-width:0;background:var(--surface);border-radius:24px;padding:16px 14px;cursor:pointer">
 <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:var(--ink3)">Missing</div>
 <div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1">{{ myMissing }}</div>
 </div>
@@ -4964,6 +4966,7 @@ class Component extends DCLogic {
       })),
       goHome: () => this.stopCamera() || this.setState({ cmpOpen: false, scanOpen: false, scan: null, deleteOpen: false, policyOpen: false, tab: "home", viewId: null, dropsOpen: false, notifOpen: false, threadId: null, swapWith: null, pinId: null, picker: null, safety: null, editing: false, settingsSec: null }),
       goCollection: () => this.setState({ tab: "collection", viewId: null }),
+      goMissing: () => this.setState({ tab: "collection", viewId: null, ownFilter: "Missing", year: CUR_SEASON, query: "" }),
       goLeaderboard: () => { this.setState({ tab: "leaderboard", viewId: null }); this.syncAll(); },
       goTrade: () => { this.setState({ tab: "trade", viewId: null }); this.syncAll(); },
       goProfile: () => this.setState({ tab: "profile", viewId: null }),
