@@ -85,7 +85,7 @@ document.addEventListener("pointerdown", function () { document.documentElement.
 #vp-install{display:none}
 [style*="linear-gradient(116deg"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.2)!important}
 [style*="rgb(16, 16, 16)"]{box-shadow:inset 0 0 0 1.5px #CFAE70,0 1px 2px rgba(0,0,0,.3)!important}
-@keyframes vpPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes vpPop{0%{transform:scale(.5) rotate(-8deg);opacity:0}60%{transform:scale(1.04) rotate(1.5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 @keyframes vpSweep{from{transform:translateX(0)}to{transform:translateX(180px)}}
 @keyframes vpSpin{to{transform:rotate(360deg)}}
 @keyframes vpTourBob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
@@ -115,7 +115,7 @@ html.vp-gate #vp-splash,html.vp-loaderr #vp-splash{display:none}
 #vp-splash .c3{background:#EFEBE3;box-shadow:inset 0 0 0 10.2px #EFEBE3,inset 0 0 0 15.4px #CFAE70;animation-name:vpS2}
 #vp-splash .c4{background:transparent;border:8.6px solid #4A4A4A;transform-origin:22.5px 22.5px;animation-name:vpS3}
 @media (prefers-color-scheme: dark){#vp-splash .c4{border-color:#777777}}
-@media (prefers-reduced-motion: reduce){#vp-splash .c{animation-duration:9s}}
+@media (prefers-reduced-motion: reduce){#vp-splash .c{animation-play-state:paused!important}}
 @keyframes vpS0{0%{transform:translate(22.5px,26.2px) scale(1.000)}14%{transform:translate(22.5px,26.2px) scale(1.000)}25%{transform:translate(61.9px,18.8px) scale(0.708)}39%{transform:translate(61.9px,18.8px) scale(0.708)}50%{transform:translate(50.6px,61.9px) scale(0.833)}64%{transform:translate(50.6px,61.9px) scale(0.833)}75%{transform:translate(9.4px,65.6px) scale(0.500)}89%{transform:translate(9.4px,65.6px) scale(0.500)}100%{transform:translate(22.5px,26.2px) scale(1.000)}}
 @keyframes vpS1{0%{transform:translate(61.9px,18.8px) scale(0.708)}14%{transform:translate(61.9px,18.8px) scale(0.708)}25%{transform:translate(50.6px,61.9px) scale(0.833)}39%{transform:translate(50.6px,61.9px) scale(0.833)}50%{transform:translate(9.4px,65.6px) scale(0.500)}64%{transform:translate(9.4px,65.6px) scale(0.500)}75%{transform:translate(22.5px,26.2px) scale(1.000)}89%{transform:translate(22.5px,26.2px) scale(1.000)}100%{transform:translate(61.9px,18.8px) scale(0.708)}}
 @keyframes vpS2{0%{transform:translate(50.6px,61.9px) scale(0.833)}14%{transform:translate(50.6px,61.9px) scale(0.833)}25%{transform:translate(9.4px,65.6px) scale(0.500)}39%{transform:translate(9.4px,65.6px) scale(0.500)}50%{transform:translate(22.5px,26.2px) scale(1.000)}64%{transform:translate(22.5px,26.2px) scale(1.000)}75%{transform:translate(61.9px,18.8px) scale(0.708)}89%{transform:translate(61.9px,18.8px) scale(0.708)}100%{transform:translate(50.6px,61.9px) scale(0.833)}}
@@ -295,15 +295,21 @@ a{color:var(--gold-deep)}a:hover{color:var(--gold-2)}
 input::placeholder{color:var(--ink5)}
 button,a,input,textarea,[role=button]{transition:background-color .17s ease,border-color .17s ease,color .17s ease,box-shadow .17s ease,opacity .17s ease,transform .13s cubic-bezier(.2,.8,.3,1)}
 
-.vp-pressed{transform:scale(.975)!important;transition:transform .12s cubic-bezier(.2,.8,.3,1)!important}
-.vp-pressed-sm{transform:scale(.94)!important;transition:transform .12s cubic-bezier(.2,.8,.3,1)!important}
+[data-vp-tabbar] button{touch-action:none}
+.vp-touch{transform:scale(.99)!important;transition:transform .1s ease-out!important}
+.vp-pressed{transform:scale(.98)!important;transition:transform .12s cubic-bezier(.2,.8,.3,1)!important}
+.vp-pressed-sm{transform:scale(.96)!important;transition:transform .12s cubic-bezier(.2,.8,.3,1)!important}
 /* the ticket is drawn with masks and exact lines: dim it on press instead of scaling it */
+.vp-tk.vp-touch,.vp-tk .vp-touch{transform:none!important}
 .vp-tk.vp-pressed,.vp-tk.vp-pressed-sm,.vp-tk .vp-pressed,.vp-tk .vp-pressed-sm{transform:none!important;opacity:.82;transition:opacity .12s ease!important}
 #appscroll{-webkit-overflow-scrolling:touch}
 #appscroll > div > :first-child:not([data-g="hero"]):not(.mc){opacity:var(--vp-bigop,1)}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
+/* spring curve with no bounce; phones without linear() get the closest plain curve */
+:root{--spring:cubic-bezier(.32,.72,0,1)}
+@supports (animation-timing-function:linear(0,1)){:root{--spring:linear(0.000,0.114,0.320,0.516,0.671,0.783,0.860,0.912,0.945,0.966,0.980,0.988,0.993,0.996,0.998,0.999,1.000)}}
 @keyframes vpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes vpSheet{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 @keyframes vpPanel{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
@@ -375,7 +381,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 @media (prefers-color-scheme: dark){.vp-ios [data-vp-theme]:not([data-vp-theme="light"]){--tb-bg:rgba(38,38,38,.72);--tb-edge:rgba(255,255,255,.09);--tb-bub:rgba(207,174,112,.42)}}
 .vp-ios [data-vp-tabbar]{background:var(--tb-bg)!important;-webkit-backdrop-filter:blur(20px) saturate(140%)!important;backdrop-filter:blur(20px) saturate(140%)!important;box-shadow:var(--sh-float)!important}
 .vp-ios [data-g="tabbub"]{background:var(--tb-bub)!important;box-shadow:none!important}
-.vp-ios [data-g="tabbtn"].vp-pressed-sm,.vp-ios [data-g="tabbtn"].vp-pressed{transform:none!important}
+.vp-ios [data-g="tabbtn"].vp-touch,.vp-ios [data-g="tabbtn"].vp-pressed-sm,.vp-ios [data-g="tabbtn"].vp-pressed{transform:none!important}
 
 .vp-ios [data-g="tabbub"]{display:block;position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:24px;background:var(--bubble);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 4px rgba(150,115,20,.18);transition:transform .38s cubic-bezier(.32,.72,0,1),opacity .2s ease;pointer-events:none}
 .vp-ios [data-g="back"]{background:var(--tb-bg)!important;-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:0!important;box-shadow:var(--sh-float)!important}
@@ -385,7 +391,32 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .vp-ios .vp-seg-btn{background:transparent!important;box-shadow:none!important;position:relative;z-index:1}
 .vp-seg-bub{display:none}
 .vp-ios .vp-seg-bub{display:block;position:absolute;top:0;left:0;border-radius:999px;pointer-events:none;z-index:0;box-shadow:var(--sh-float)!important;transition:transform .32s cubic-bezier(.32,.72,0,1),width .32s cubic-bezier(.32,.72,0,1)}
-@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+/* Reduce Motion: things fade in and out in place instead of sliding, growing or bouncing */
+@media (prefers-reduced-motion: reduce){
+@keyframes vpSheet{from{opacity:0}to{opacity:1}}
+@keyframes vpPanel{from{opacity:0}to{opacity:1}}
+@keyframes vpFade{from{opacity:0}to{opacity:1}}
+@keyframes vpRise{from{opacity:0}to{opacity:1}}
+@keyframes vpPop{from{opacity:0}to{opacity:1}}
+@keyframes vpZoomIn{from{opacity:0}to{opacity:1}}
+@keyframes vpSheetOut{to{opacity:0}}
+@keyframes vpPanelOut{to{opacity:0}}
+*{transition-property:opacity,color,background-color,border-color,fill,stroke,stroke-dashoffset!important}
+[style*="vpSheet"],[style*="vpPanel"],[style*="vpVeil"],[style*="vpFade"],[style*="vpRise"],[style*="vpPop"],[style*="vpZoomIn"]{animation-duration:.2s!important;animation-delay:0s!important;animation-timing-function:ease!important}
+[style*="vpSpin 1"],[style*="vpTourBob"],[style*="vpSweep"]{animation:none!important}
+.vp-touch{transform:none!important}
+.vp-pressed,.vp-pressed-sm{transform:none!important;opacity:.7!important}
+}
+/* Reduce Transparency and Increase Contrast: solid bars and sheets */
+@media (prefers-reduced-transparency: reduce),(prefers-contrast: more){
+[data-vp-theme]{--bar:var(--bg)!important;--tb-bg:var(--bg)!important;--sheet-glass:var(--bg)!important}
+[data-vp-tabbar],.vp-ios [data-vp-tabbar],.vp-ios [data-g="back"],.vp-ios [data-g="circle"]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media (prefers-contrast: more){
+[data-vp-theme]{--line:#808080!important;--line2:#808080!important;--ink3:var(--ink2)!important;--ink4:var(--ink2)!important;--ink5:var(--ink2)!important}
+[data-vp-tabbar],.vp-ios [data-vp-tabbar],.vp-ios [data-g="back"],.vp-ios [data-g="circle"]{border:1.5px solid var(--line)!important}
+[data-g="sheet"]{border-top:1.5px solid var(--line)}
+}
 </style>
 </helmet>
 <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px 16px 36px;background:var(--shell, radial-gradient(120% 90% at 50% 0%, var(--surface2) 0%, var(--page2) 100%))">
@@ -1142,7 +1173,7 @@ Only you see this
 </div>
 
 <sc-if value="{{ onDetail }}" hint-placeholder-val="{{ false }}">
-<div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeDetail }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 16px;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Leaderboard</button>
 
 <div class="mc" role="group" aria-label="Membership card" style="margin-bottom:20px">
@@ -1291,7 +1322,7 @@ Only you see this
 
 <sc-if value="{{ pinOpen }}" hint-placeholder-val="{{ false }}">
 <div data-close="1" onClick="{{ closePin }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div id="vp-pin-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div id="vp-pin-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="display:flex;justify-content:center;padding-bottom:12px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
 <button onClick="{{ pinShare }}" aria-label="Share this pin" data-g="circle" style="position:absolute;top:16px;right:16px;z-index:2;width:38px;height:38px;border:none;border-radius:999px;background:var(--surface);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:{{ pinShareOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"></path></svg></button>
 <div style="display:flex;gap:16px;margin-bottom:16px">
@@ -1396,7 +1427,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ notifOpen }}" hint-placeholder-val="{{ false }}">
-<div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeNotifs }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 16px;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Home</button>
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px">
 <div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1.05">Notifications</div>
@@ -1431,7 +1462,7 @@ Only you see this
 
 <sc-if value="{{ rateOpen }}" hint-placeholder-val="{{ false }}">
 <div data-close="1" onClick="{{ skipRate }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both;z-index:20"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;z-index:21;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;z-index:21;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="display:flex;justify-content:center;padding-bottom:16px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
 <div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:22px;line-height:1.12;margin-bottom:8px">How did the swap with {{ rateName }} go?</div>
 <div style="font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:16px;text-wrap:pretty">Only club moderators see this. {{ rateName }} is never told what you picked.</div>
@@ -1454,7 +1485,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ dropsOpen }}" hint-placeholder-val="{{ false }}">
-<div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeDrops }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 16px;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Home</button>
 <div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1.05;margin-bottom:8px">Pin drops</div>
 <div style="height:14px"></div>
@@ -1494,7 +1525,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ swapOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeSwap }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Cancel</button>
 <div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:12px">{{ swapTitle }}</div>
 <div style="display:flex;padding:4px;border-radius:999px;background:var(--surface);margin-bottom:16px">
@@ -1546,7 +1577,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ threadOpen }}" hint-placeholder-val="{{ false }}">
-<div data-g="fullpanel" style="position:absolute;top:0;left:0;right:0;bottom:0;padding:0 max(0px, calc((100% - 760px) / 2));background:var(--bg);display:flex;flex-direction:column;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div data-g="fullpanel" style="position:absolute;top:0;left:0;right:0;bottom:0;padding:0 max(0px, calc((100% - 760px) / 2));background:var(--bg);display:flex;flex-direction:column;animation:vpPanel .42s var(--spring) both">
 <div style="flex:none;padding:52px 16px 12px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:12px">
 <button onClick="{{ closeThread }}" aria-label="Back to messages" style="flex:none;border:none;background:none;padding:0;font-size:19px;color:var(--gold-deep);cursor:pointer">←</button>
 <div style="width:36px;height:36px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);color:var(--navy-fg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"><sc-if value="{{ threadHasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ threadAv }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ threadNoAv }}" hint-placeholder-val="{{ true }}"><span>{{ threadInitial }}</span></sc-if></div>
@@ -1582,7 +1613,7 @@ Only you see this
 
 <sc-if value="{{ safetyOpen }}" hint-placeholder-val="{{ false }}">
 <div data-close="1" onClick="{{ closeSafety }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="display:flex;justify-content:center;padding-bottom:16px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
 
 <sc-if value="{{ safetyMenu }}" hint-placeholder-val="{{ true }}">
@@ -1630,7 +1661,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ subjPickOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 32px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 32px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeSubjPick }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Chat</button>
 <div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">What pin is this about?</div>
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--ink2)">Shown at the top of the chat.</p>
@@ -1652,7 +1683,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ settingsOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 40px;box-sizing:border-box;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 40px;box-sizing:border-box;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ setBack }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">{{ setBackLabel }}</button>
 <sc-if value="{{ setOnMenu }}" hint-placeholder-val="{{ true }}"><div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.05;margin-bottom:16px">Settings</div></sc-if>
 <sc-if value="{{ setOnMenu }}" hint-placeholder-val="{{ true }}">
@@ -1854,7 +1885,7 @@ Only you see this
 <sc-if value="{{ awardSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
 <div data-close="1" onClick="{{ closeAward }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div id="vp-award-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div id="vp-award-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both;display:flex;flex-direction:column;align-items:center;text-align:center">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin-bottom:16px"></div>
 <div style="position:relative;width:150px;height:150px;flex:none">
 <sc-if value="{{ ad.hasArt }}" hint-placeholder-val="{{ false }}"><img src="{{ ad.art }}" alt="" style="position:absolute;inset:13%;width:74%;height:74%;object-fit:contain;filter:{{ ad.artFilter }}"><svg viewBox="-8 -8 116 116" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><circle cx="50" cy="50" r="55" fill="none" stroke="{{ ad.ringBg }}" stroke-width="3" opacity="{{ ad.ringBgOp }}"></circle><circle cx="50" cy="50" r="55" fill="none" stroke="{{ ad.ringColor }}" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ ad.ringDash }}" opacity="{{ ad.ringOp }}" transform="rotate(-90 50 50)"></circle></svg></sc-if>
@@ -1894,7 +1925,7 @@ Only you see this
 <sc-if value="{{ memberListSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
 <div data-close="1" onClick="{{ closeMemberList }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">{{ memberListTitle }}</div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px">
@@ -1907,7 +1938,7 @@ Only you see this
 <sc-if value="{{ memberAwardsOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
 <div data-close="1" onClick="{{ closeMemberAwards }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">{{ memberAwardsTitle }}</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px">
@@ -1932,7 +1963,7 @@ Only you see this
 <sc-if value="{{ ddOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:44">
 <div data-close="1" onClick="{{ closeDropDetail }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
 <div style="width:86px;height:86px;flex:none;border-radius:999px;overflow:hidden;border:3px solid #E0C48A;background:var(--surface)"><sc-if value="{{ ddHasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ ddImg }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
@@ -1964,7 +1995,7 @@ Only you see this
 <sc-if value="{{ nvOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:45">
 <div data-close="1" onClick="{{ closeNotifView }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-size:12px;font-weight:700;color:var(--ink4);margin-bottom:8px">{{ nvWhen }}</div>
 <div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.1;margin-bottom:16px;text-wrap:pretty">{{ nvTitle }}</div>
@@ -1980,7 +2011,7 @@ Only you see this
 <sc-if value="{{ medalSheetOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:41">
 <div data-close="1" onClick="{{ closeMedals }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:80%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:80%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-family:'Oswald',sans-serif;font-size:25px;line-height:1.1">{{ medalTitle }}</div>
 <div style="font-size:13px;color:var(--ink3);margin:4px 0 16px">Top 3 season finishes</div>
@@ -1995,7 +2026,7 @@ Only you see this
 <sc-if value="{{ pointsSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
 <div data-close="1" onClick="{{ closePoints }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div id="vp-points-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div id="vp-points-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:27px;line-height:1.1">How points work</div>
 <div style="font-size:13px;color:var(--ink3);margin-top:4px">{{ ptsSub }}</div>
@@ -2069,7 +2100,7 @@ Only you see this
 <div style="position:absolute;inset:0;z-index:61;display:flex;flex-direction:column;align-items:center;padding:max(64px, calc(env(safe-area-inset-top) + 40px)) 24px max(24px, calc(env(safe-area-inset-bottom) + 16px));text-align:center;color:#ffffff;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%, #3A3A3A 0%, #1C1C1C 70%);animation:vpVeil .35s ease both">
 <div aria-hidden="true" style="position:absolute;left:50%;top:200px;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:repeating-conic-gradient(from 0deg, rgba(224,196,138,.16) 0deg 9deg, transparent 9deg 24deg);-webkit-mask:radial-gradient(circle, #000 25%, transparent 68%);mask:radial-gradient(circle, #000 25%, transparent 68%);animation:vpSpin 18s linear infinite"></div>
 <div style="position:relative;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#E0C48A;animation:vpRise .5s .1s ease both">{{ revealTag }}</div>
-<div style="position:relative;font-family:'Oswald',sans-serif;font-size:50px;line-height:.98;margin-top:12px;animation:vpPop .7s .15s cubic-bezier(.2,1.4,.4,1) both">{{ revealName1 }}<br>{{ revealName2 }}</div>
+<div style="position:relative;font-family:'Oswald',sans-serif;font-size:50px;line-height:.98;margin-top:12px;animation:vpPop .7s .15s cubic-bezier(.2,1.15,.4,1) both">{{ revealName1 }}<br>{{ revealName2 }}</div>
 <div style="position:relative;font-size:13.5px;color:rgba(255,255,255,.72);margin-top:12px;animation:vpRise .5s .35s ease both">{{ revealDates }}</div>
 <sc-if value="{{ revealHasLast }}" hint-placeholder-val="{{ false }}">
 <div style="position:relative;width:100%;max-width:420px;margin-top:24px;padding:16px 16px;border-radius:24px;background:rgba(255,255,255,.08);text-align:left;animation:vpRise .5s .45s ease both">
@@ -2090,7 +2121,7 @@ Only you see this
 <div data-close="1" onClick="{{ closeCelebrate }}" style="position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;background:radial-gradient(120% 80% at 50% 40%, rgba(28,28,28,.92), rgba(10,10,10,.97));color:#ffffff;animation:vpVeil .3s ease both">
 <div style="position:relative;display:flex;align-items:center;justify-content:center;width:300px;height:300px">
 <div aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg, rgba(224,196,138,.16) 0deg 9deg, transparent 9deg 24deg);-webkit-mask:radial-gradient(circle, #000 30%, transparent 70%);mask:radial-gradient(circle, #000 30%, transparent 70%);animation:vpSpin 14s linear infinite"></div>
-<div style="animation:vpPop .7s cubic-bezier(.2,1.4,.4,1) both">
+<div style="animation:vpPop .7s cubic-bezier(.2,1.15,.4,1) both">
 <div style="position:relative;width:190px;height:190px;flex:none">
 <sc-if value="{{ cb.hasArt }}" hint-placeholder-val="{{ false }}"><img src="{{ cb.art }}" alt="" style="position:absolute;inset:13%;width:74%;height:74%;object-fit:contain;filter:{{ cb.artFilter }}"><svg viewBox="-8 -8 116 116" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><circle cx="50" cy="50" r="55" fill="none" stroke="{{ cb.ringBg }}" stroke-width="3" opacity="{{ cb.ringBgOp }}"></circle><circle cx="50" cy="50" r="55" fill="none" stroke="{{ cb.ringColor }}" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ cb.ringDash }}" opacity="{{ cb.ringOp }}" transform="rotate(-90 50 50)"></circle></svg></sc-if>
 <sc-if value="{{ cb.noArt }}" hint-placeholder-val="{{ true }}">
@@ -2124,7 +2155,7 @@ Only you see this
 <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:8">
 <div data-close="1" onClick="{{ closeEdit }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">Edit profile</div>
 <label style="display:block;font-size:12.5px;font-weight:700;color:var(--ink3);margin-bottom:8px">Display name</label>
@@ -2157,7 +2188,7 @@ Only you see this
 </div>
 </sc-if>
 <sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closePicker }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Profile</button>
 <div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">Pick your favorite pin</div>
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--ink2)">Shown as your picture. Choose from pins you own.</p>
@@ -2174,7 +2205,7 @@ Only you see this
 
 
 <sc-if value="{{ ccOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:25;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 32px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:25;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 32px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeCC }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Profile</button>
 <div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">Control Center</div>
 <sc-if value="{{ ccOnHome }}" hint-placeholder-val="{{ true }}">
@@ -2637,7 +2668,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ cmpOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closeCompare }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Profile</button>
 <div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">{{ cmpTitle }}</div>
 
@@ -2713,7 +2744,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ tradePickerOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .42s var(--spring) both">
 <button onClick="{{ closePicker }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Done</button>
 <div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">{{ tradePickerTitle }}</div>
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--ink2)">{{ tradePickerSub }}</p>
@@ -2739,7 +2770,7 @@ Only you see this
 
 <sc-if value="{{ deleteOpen }}" hint-placeholder-val="{{ false }}">
 <div data-close="1" onClick="{{ closeDelete }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both;z-index:20"></div>
-<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;z-index:21;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
+<div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;z-index:21;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .44s var(--spring) both">
 <div style="display:flex;justify-content:center;padding-bottom:16px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
 <div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:22px;line-height:1.12;margin-bottom:8px">Delete your account?</div>
 <div style="font-size:13.5px;line-height:1.5;color:var(--ink2);margin-bottom:8px;text-wrap:pretty">Permanently deletes your account, board and messages. Completed swaps stay without your name.</div>
@@ -2760,7 +2791,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ policyOpen }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
+<div style="position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;animation:vpPanel .42s var(--spring) both">
 <div style="flex:none;padding:56px 20px 8px;border-bottom:1px solid var(--line2)">
 <button onClick="{{ closePolicy }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 12px;font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Back</button>
 </div>
@@ -2798,7 +2829,7 @@ Only you see this
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Vanderbilt email</label>
 <input aria-label="Vanderbilt email" type="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="you@vanderbilt.edu" autocomplete="off" style="width:100%;height:54px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;font-weight:600;color:var(--gold-2)">{{ emailError }}</div>
-<button onClick="{{ sendCode }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ createLabel }}</button>
+<button onClick="{{ sendCode }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">{{ createLabel }}</button>
 <button onClick="{{ openSignIn }}" style="width:100%;height:46px;margin-top:12px;border:none;background:none;font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;color:var(--gold-deep);cursor:pointer">Already have an account? Sign in</button>
 <div style="flex:1"></div>
 <p style="margin:0;font-size:12px;line-height:1.5;color:var(--ink4);text-align:center">For the Vanderbilt community · @vanderbilt.edu emails only</p>
@@ -2822,7 +2853,7 @@ Only you see this
 <div style="flex:1"></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
 <sc-for list="{{ keypad }}" as="key" hint-placeholder-count="12">
-<button onClick="{{ key.press }}" style="height:56px;border:none;border-radius:16px;background:{{ key.bg }};font-family:'Inter',system-ui,sans-serif;font-size:22px;font-weight:600;color:var(--ink);cursor:pointer" style-active="transform:scale(.96)">{{ key.label }}</button>
+<button onClick="{{ key.press }}" style="height:56px;border:none;border-radius:16px;background:{{ key.bg }};font-family:'Inter',system-ui,sans-serif;font-size:22px;font-weight:600;color:var(--ink);cursor:pointer">{{ key.label }}</button>
 </sc-for>
 </div>
 </div>
@@ -2841,7 +2872,7 @@ Only you see this
 <input aria-label="New handle" value="{{ handle }}" onInput="{{ onHandle }}" placeholder="@yourname" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 </sc-if>
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ migrateError }}</div>
-<button onClick="{{ doMigrate }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ migrateLabel }}</button>
+<button onClick="{{ doMigrate }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">{{ migrateLabel }}</button>
 <button onClick="{{ migrateLater }}" style="width:100%;height:46px;margin-top:12px;border:none;background:none;font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;color:var(--gold-deep);cursor:pointer">Not now</button>
 <div style="flex:1"></div>
 <p style="margin:0;font-size:12px;line-height:1.5;color:var(--ink4);text-align:center">Members see your name, handle, class year and board. Your email stays private.</p>
@@ -2869,7 +2900,7 @@ Only you see this
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Confirm new password</label>
 <input aria-label="Confirm new password" type="password" value="{{ pw2 }}" onInput="{{ onPw2 }}" placeholder="Type it again" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ resetError }}</div>
-<button onClick="{{ doReset }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ resetLabel }}</button>
+<button onClick="{{ doReset }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">{{ resetLabel }}</button>
 <div style="flex:1"></div>
 </div>
 </div>
@@ -2887,7 +2918,7 @@ Only you see this
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Password</label>
 <input aria-label="Password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ signInError }}</div>
-<button onClick="{{ doSignIn }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ signInLabel }}</button>
+<button onClick="{{ doSignIn }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">{{ signInLabel }}</button>
 <sc-if value="{{ signInOffersRestore }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="margin-top:16px;padding:16px 16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">{{ signInMissingHelp }}</div>
 <button onClick="{{ openSignInRestore }}" style="width:100%;height:46px;margin-top:12px;border:none;background:none;font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;color:var(--gold-deep);cursor:pointer">Restore from a backup code</button>
@@ -2911,7 +2942,7 @@ Only you see this
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Backup code</label>
 <textarea aria-label="Backup code" value="{{ restoreText }}" onInput="{{ onRestoreText }}" rows="4" placeholder="Paste your backup code" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:{{ restoreNoteColor }}">{{ siRestoreNote }}</div>
-<button onClick="{{ continueSignInRestore }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">Continue</button>
+<button onClick="{{ continueSignInRestore }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">Continue</button>
 <div style="flex:1"></div>
 </div>
 </div>
@@ -2925,7 +2956,7 @@ Only you see this
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Password</label>
 <input aria-label="Password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;font-weight:600;color:var(--gold-2)">{{ loginError }}</div>
-<button onClick="{{ doLogin }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">Sign in</button>
+<button onClick="{{ doLogin }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">Sign in</button>
 <div style="flex:1"></div>
 <p style="margin:0;font-size:12px;line-height:1.5;color:var(--ink4);text-align:center">Forgot your password? <button onClick="{{ forgotPw }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:var(--gold-deep);cursor:pointer">Start over on this phone</button><br>This erases the board saved on this phone.</p>
 </div>
@@ -2977,7 +3008,7 @@ Only you see this
 <input type="checkbox" id="vp-agree" checked="{{ agreed }}" onChange="{{ toggleAgree }}" aria-label="I agree to the terms and the privacy policy" style="flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold-deep);cursor:pointer">
 <div style="font-size:14px;line-height:24px;color:var(--ink2)"><label for="vp-agree">I agree to the</label> <button onClick="{{ openTerms }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:var(--gold-deep);text-decoration:underline;cursor:pointer">terms</button> and <button onClick="{{ openPolicy }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:var(--gold-deep);text-decoration:underline;cursor:pointer">privacy policy</button></div>
 </div>
-<button onClick="{{ finishSetup }}" style="width:100%;height:54px;border:none;border-radius:999px;background:{{ setupBtnBg }};color:{{ setupBtnFg }};font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ setupBtnLabel }}</button>
+<button onClick="{{ finishSetup }}" style="width:100%;height:54px;border:none;border-radius:999px;background:{{ setupBtnBg }};color:{{ setupBtnFg }};font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer">{{ setupBtnLabel }}</button>
 <div style="min-height:18px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2);text-align:center">{{ setupError }}</div>
 </div>
 </div>
@@ -3641,8 +3672,8 @@ class Component extends DCLogic {
   sugDrag(e, id) {
     const card = e.currentTarget, x0 = e.clientX, y0 = e.clientY, open = this.state.sugOpen === id, base = open ? -84 : 0, btn = card.previousElementSibling;
     let dx = 0, live = false;
-    const move = ev => { const mx = ev.clientX - x0, my = ev.clientY - y0; if (!live && Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) live = true; if (!live) return; dx = Math.max(-120, Math.min(0, base + mx)); card.style.transition = "none"; card.style.transform = "translateX(" + dx + "px)"; if (btn) btn.style.opacity = String(Math.min(1, -dx / 70)); };
-    const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); card.style.transition = ""; card.style.transform = ""; if (btn) btn.style.opacity = ""; if (live) { this._sugSwiped = Date.now(); this.setState({ sugOpen: dx < -46 ? id : null }); } else if (this.state.sugOpen && this.state.sugOpen !== id) this.setState({ sugOpen: null }); };
+    const move = ev => { const mx = ev.clientX - x0, my = ev.clientY - y0; if (!live && Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) live = true; if (!live) return; this._dragging = true; dx = Math.max(-120, Math.min(0, base + mx)); card.style.transition = "none"; card.style.transform = "translateX(" + dx + "px)"; if (btn) btn.style.opacity = String(Math.min(1, -dx / 70)); };
+    const up = () => { this._dragging = false; document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); card.style.transition = ""; card.style.transform = ""; if (btn) btn.style.opacity = ""; if (live) { this._sugSwiped = Date.now(); this.setState({ sugOpen: dx < -46 ? id : null }); } else if (this.state.sugOpen && this.state.sugOpen !== id) this.setState({ sugOpen: null }); };
     document.addEventListener("pointermove", move, { passive: true }); document.addEventListener("pointerup", up);
   }
   avF(x) { const p = typeof x === "string" ? (OTHERS.find(c => c.id === x) || (x === "me" ? this.me() : null)) : x; const im = p ? this.favImg(p) : ""; return { av: im, hasAv: !!im, noAv: !im }; }
@@ -5320,22 +5351,46 @@ class Component extends DCLogic {
       }
       return null;
     };
+    // A light press shows right away; the full press waits a moment, so scrolling never presses anything.
+    // Buttons can be slid off to cancel and slid back onto, like iPhone's own.
+    let lastScroll = 0, away = false, strayed = false, skip = null;
+    const inside = e => { const b = el.getBoundingClientRect(), p = 12; return e.clientX > b.left - p && e.clientX < b.right + p && e.clientY > b.top - p && e.clientY < b.bottom + p; };
+    const drop = () => { moved = true; if (el) el.classList.remove("vp-touch"); release(); };
     document.addEventListener("pointerdown", e => {
-      release(); const n = target(e.target); if (!n) return;
+      if (el) el.classList.remove("vp-touch");
+      release(); away = strayed = false; const n = target(e.target); if (!n) return;
       el = n; cls = n.offsetWidth > 220 ? "vp-pressed" : "vp-pressed-sm"; x0 = e.clientX; y0 = e.clientY; moved = false;
+      if (Date.now() - lastScroll > 150) n.classList.add("vp-touch");
       timer = setTimeout(press, 70);
     }, { passive: true });
-    document.addEventListener("pointermove", e => { if (el && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 8) { moved = true; release(); } }, { passive: true });
-    document.addEventListener("pointerup", () => { if (!el) return; if (!on && !moved) { press(); release(110); } else release(60); }, { passive: true, capture: true });
-    ["pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, () => { moved = true; release(); }, { passive: true, capture: true }));
+    document.addEventListener("pointermove", e => {
+      if (!el || Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) <= 8 && !strayed) return;
+      if (el.tagName !== "BUTTON" || this._dragging) return drop();
+      strayed = true; clearTimeout(timer); const out = !inside(e);
+      if (out) { el.classList.remove("vp-touch", cls); on = false; } else if (away) press();
+      away = out;
+    }, { passive: true });
+    document.addEventListener("pointerup", e => {
+      if (!el) return; const n = el; n.classList.remove("vp-touch");
+      if (away) { release(); return; }
+      // after sliding, phones do not send the tap themselves, so send it here (and ignore theirs if it does come)
+      if (strayed && e.pointerType === "touch" && inside(e)) {
+        let came = false; const saw = ev => { if (ev.isTrusted && n.contains(ev.target)) came = true; };
+        document.addEventListener("click", saw, true);
+        setTimeout(() => { document.removeEventListener("click", saw, true); if (!came && n.isConnected && !n.disabled) { skip = n; setTimeout(() => { skip = null; }, 400); n.click(); } }, 60);
+      }
+      if (!on && !moved) { press(); release(110); } else release(60);
+    }, { passive: true, capture: true });
+    document.addEventListener("click", e => { if (skip && e.isTrusted && skip.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener("pointercancel", drop, { passive: true, capture: true });
+    document.addEventListener("scroll", () => { lastScroll = Date.now(); drop(); }, { passive: true, capture: true });
   }
 
   setupExitMotion() {
     if (!window.MutationObserver) return;
-    const OUT = { vpPanel: "vpPanelOut .3s cubic-bezier(.32,.72,0,1) both", vpSheet: "vpSheetOut .32s cubic-bezier(.4,0,.2,1) both", vpVeil: "vpVeilOut .32s cubic-bezier(.4,0,.2,1) both" };
+    const OUT = { vpPanel: "vpPanelOut .36s var(--spring) both", vpSheet: "vpSheetOut .36s var(--spring) both", vpVeil: "vpVeilOut .32s cubic-bezier(.4,0,.2,1) both" };
     document.addEventListener("animationstart", e => { const n = e.animationName; if (OUT[n] && e.target && e.target.dataset && !e.target.closest("[data-vp-ghost]")) { e.target.dataset.vpIn = n; if (n === "vpVeil") this.shellDim(e.target); } }, true);
     const mo = new MutationObserver(muts => {
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       for (const m of muts) for (const node of m.removedNodes) {
         if (node.nodeType !== 1 || node.dataset.vpGhost || !m.target.isConnected) continue;
         const marked = node.dataset.vpIn ? [node] : [...node.children].filter(c => c.dataset && c.dataset.vpIn);
@@ -5345,70 +5400,115 @@ class Component extends DCLogic {
         [ghost, ...ghost.querySelectorAll("*")].forEach(x => { if (x.id) x.removeAttribute("id"); x.style.transition = "none"; x.style.animation = x.dataset && x.dataset.vpIn ? OUT[x.dataset.vpIn] : "none"; });
         try { m.target.insertBefore(ghost, m.nextSibling && m.nextSibling.parentNode === m.target ? m.nextSibling : null); } catch (e) { continue; }
         if (marked.some(x => x.dataset.vpIn === "vpVeil")) setTimeout(() => this.shellDim(null), 0);
-        setTimeout(() => ghost.remove(), 340);
+        setTimeout(() => ghost.remove(), 370);
       }
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }
 
+  // Sheets pull down and panels swipe back from the left edge. Both follow the finger exactly, keep its speed when
+  // let go (a flick closes, pulling back keeps it open), and can be caught again while they are still moving.
   setupGestures() {
-    let sx = 0, sy = 0, t0 = 0, mode = null, el = null, dx = 0, dy = 0;
+    const still = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const W = () => window.innerWidth || 390;
+    let g = null;                  // the drag in progress
+    const live = new Map();        // node -> what is moving right now
     const topPanel = () => {
       for (const n of document.elementsFromPoint(W() / 2, (window.innerHeight || 800) / 2)) {
-        for (let e = n; e && e !== document.body; e = e.parentElement) if (/vpPanel/.test(getComputedStyle(e).animationName || "")) return e;
+        for (let e = n; e && e !== document.body; e = e.parentElement) if ((e.dataset && e.dataset.vpIn === "vpPanel") || /vpPanel/.test(getComputedStyle(e).animationName || "")) return e;
       }
       return null;
     };
-    // Let go past the threshold: close right away (the exit continues from where your finger left it).
-    // Not far enough: spring back into place.
-    const settle = (node, transform, after) => {
-      const veil = node.id ? node.previousElementSibling : null;
-      if (after && transform !== "translateY(0)" && transform !== "translateX(0)") { after(); return; }
-      node.style.transition = "transform .3s cubic-bezier(.32,.72,0,1)"; node.style.transform = transform;
-      if (veil) { veil.style.transition = "opacity .3s ease"; veil.style.opacity = ""; }
-      setTimeout(() => { node.style.transition = ""; node.style.transform = ""; if (veil) veil.style.transition = ""; }, 310);
+    const veilOf = n => { const v = n.previousElementSibling; return v && v.dataset && (v.dataset.vpIn === "vpVeil" || v.dataset.close) ? v : null; };
+    const at = (n, axis) => { const t = getComputedStyle(n).transform; if (!t || t === "none") return 0; const m = new DOMMatrix(t); return axis === "y" ? m.m42 : m.m41; };
+    const draw = (n, axis, p) => {
+      n.style.animation = "none"; n.style.transition = "none";
+      if (axis === "x") { n.style.transform = "translate3d(" + Math.max(0, p).toFixed(1) + "px,0,0)"; n.style.boxShadow = p > 0 ? "-12px 0 28px rgba(28,28,28,.14)" : ""; return; }
+      // above its resting place a sheet stretches a little, so no gap opens under it
+      const h = n.offsetHeight || 1; n.style.transformOrigin = "50% 100%";
+      n.style.transform = p >= 0 ? "translate3d(0," + p.toFixed(1) + "px,0)" : "scaleY(" + (1 - p / h).toFixed(4) + ")";
+      const v = veilOf(n); if (v) { v.style.animation = "none"; v.style.transition = "none"; v.style.opacity = String(Math.max(0, Math.min(1, 1 - p / h)).toFixed(3)); }
     };
+    const clear = n => { ["transform", "transformOrigin", "transition", "boxShadow"].forEach(k => { n.style[k] = ""; }); const v = veilOf(n); if (v) { v.style.opacity = ""; v.style.transition = ""; v.style.pointerEvents = ""; } };
+    // damping 1 = no bounce; response = how quickly it gets there, in seconds. v is px per second.
+    const spring = (n, axis, from, to, v, damping, response, end, done) => {
+      const w = 2 * Math.PI / response, x0 = from - to, t0 = performance.now(), m = { raf: 0, axis };
+      const wd = w * Math.sqrt(Math.max(0, 1 - damping * damping));
+      const pos = t => damping >= 1 ? (x0 + (v + w * x0) * t) * Math.exp(-w * t) : Math.exp(-damping * w * t) * (x0 * Math.cos(wd * t) + (v + damping * w * x0) / wd * Math.sin(wd * t));
+      const step = now => {
+        const t = Math.max(0, (now - t0) / 1000), p = to + pos(t);
+        if (!n.isConnected) { live.delete(n); return; }
+        if ((end != null && p >= end) || t > 1.2 || (end == null && t > .1 && Math.abs(p - to) < .4 && Math.abs(pos(t + .016) - pos(t)) < .3)) { live.delete(n); done(); return; }
+        draw(n, axis, p); m.raf = requestAnimationFrame(step);
+      };
+      stop(n); live.set(n, m); m.raf = requestAnimationFrame(step);
+    };
+    const stop = n => { const m = live.get(n); if (m) { cancelAnimationFrame(m.raf); live.delete(n); } };
+    const closerFor = n => () => {
+      if (n.id === "vp-award-sheet") this.closeAwardSheet(); else if (n.id === "vp-points-sheet") this.setState({ pointsOpen: false }); else if (n.id === "vp-pin-sheet") this.setState({ pinId: null });
+      else { const v = veilOf(n); if (v) v.click(); }
+    };
+    const isOpen = n => n.id === "vp-award-sheet" ? this.state.awardOpen : n.id === "vp-points-sheet" ? this.state.pointsOpen : n.id === "vp-pin-sheet" ? this.state.pinId : true;
+    const leave = (d, v) => {
+      const n = d.n, shut = d.close;
+      if (still()) { shut(); requestAnimationFrame(() => { if (n.isConnected) clear(n); }); return; }  // it fades from where it is
+      const size = d.axis === "y" ? n.offsetHeight : n.offsetWidth, veil = d.axis === "y" ? veilOf(n) : null;
+      if (veil) veil.style.pointerEvents = "none";   // the page behind can be tapped right away
+      spring(n, d.axis, d.p, size + 60, Math.max(v, 300), 1, .3, size, () => {
+        const kept = [n, veil].filter(Boolean).map(x => [x, x.dataset.vpIn]); kept.forEach(k => { delete k[0].dataset.vpIn; });  // already gone, so no second exit
+        shut(); if (veil) setTimeout(() => this.shellDim(null), 0);
+        setTimeout(() => { if (n.isConnected) { clear(n); kept.forEach(k => { if (k[1]) k[0].dataset.vpIn = k[1]; }); } }, 40);
+      });
+    };
+    const stay = (d, v) => {
+      if (still() || Math.abs(d.p) < .5 && Math.abs(v) < 20) { stop(d.n); clear(d.n); return; }
+      const veil = veilOf(d.n); if (veil) veil.style.pointerEvents = "";
+      spring(d.n, d.axis, d.p, 0, v, Math.abs(v) > 400 && !d.scrolls ? .8 : 1, .3, null, () => clear(d.n));
+    };
+    const speed = d => { const now = performance.now(), last = d.log.filter(x => now - x[0] < 50), q = last.length > 2 ? last : d.log.filter(x => now - x[0] < 90); if (q.length < 2) return 0; const a = q[0], b = q[q.length - 1]; return b[0] - a[0] < 4 ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000; };
     document.addEventListener("touchstart", e => {
-      mode = null; el = null;
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; t0 = Date.now(); dx = dy = 0;
-      const sh = e.target.closest && e.target.closest('#vp-pin-sheet, #vp-award-sheet, #vp-points-sheet, [data-g="sheet"]');
-      const open = sh && (sh.id === "vp-award-sheet" ? this.state.awardOpen : sh.id === "vp-points-sheet" ? this.state.pointsOpen : sh.id === "vp-pin-sheet" ? this.state.pinId : true);
-      if (sh && sh.scrollTop <= 0 && open) { mode = "sheet"; el = sh; }
-      else if (sx < 26 && this.backAction()) { mode = "edge"; el = topPanel(); }
+      if (g) { const d = g; g = null; this._dragging = false; if (d.on || d.caught) stay(d, 0); }
+      if (e.touches.length !== 1 || !e.target.closest) return;
+      const t = e.touches[0], x = t.clientX, y = t.clientY; let n = null, axis = "", close = null;
+      const moving = [...live.keys()].find(k => k.contains(e.target));
+      const sh = e.target.closest('[data-g="sheet"]');
+      if (moving && live.get(moving).axis === "x") { n = moving; axis = "x"; close = this.backAction(); }
+      else if (sh && !sh.closest("[data-vp-ghost]") && sh.scrollTop <= 0 && isOpen(sh)) { n = sh; axis = "y"; close = closerFor(sh); }
+      else if (x < 26 && (close = this.backAction())) { const s = this.state; n = s.settingsSec && !s.threadId && !s.viewId ? null : topPanel(); axis = "x"; }  // a settings page swaps in place
+      if (!axis || !close) return;
+      g = { n, axis, close, x, y, base: 0, p: 0, on: false, caught: false, t0: performance.now(), log: [], scrolls: axis === "y" && n.scrollHeight > n.clientHeight + 1 };
+      if (!n) return;
+      // caught while still moving: hold it exactly where it is
+      const running = n.getAnimations ? n.getAnimations().some(a => a.playState === "running" && /vpSheet|vpPanel/.test(a.animationName || "")) : false;
+      if ((live.has(n) || running) && !still()) { g.base = g.p = at(n, axis); stop(n); g.caught = true; draw(n, axis, g.p); }
     }, { passive: true });
     document.addEventListener("touchmove", e => {
-      if (!mode || e.touches.length !== 1) return;
-      const t = e.touches[0]; dx = t.clientX - sx; dy = t.clientY - sy;
-      if (mode === "sheet") {
-        if (dy > 0 && dy > Math.abs(dx)) {
-          el.style.animation = "none"; el.style.transition = "none"; el.style.transform = "translateY(" + dy + "px)"; if (e.cancelable) e.preventDefault();
-          const veil = el.previousElementSibling; if (veil) { veil.style.transition = "none"; veil.style.opacity = String(Math.max(0, 1 - dy / Math.max(200, el.offsetHeight))); }
-        }
-        else if (dy < -4) { el.style.transform = ""; mode = null; }
-      } else if (mode === "edge" && el) {
-        if (dx > 0 && Math.abs(dx) > Math.abs(dy)) { el.style.animation = "none"; el.style.transition = "none"; el.style.transform = "translateX(" + dx + "px)"; el.style.boxShadow = "-12px 0 28px rgba(28,28,28,.14)"; if (e.cancelable) e.preventDefault(); }
+      if (!g || e.touches.length !== 1) return;
+      const d = g, t = e.touches[0], dx = t.clientX - d.x, dy = t.clientY - d.y, along = d.axis === "y" ? dy : dx, across = Math.abs(d.axis === "y" ? dx : dy);
+      if (!d.on) {
+        if (d.axis === "y" && dy < 0 && d.scrolls && !d.caught) { if (dy < -4) g = null; return; }   // let the list scroll
+        if (across > 8 && across > Math.abs(along)) { g = null; if (d.caught) stay(d, 0); return; }
+        if (Math.abs(along) > across && (along > 0 || d.axis === "y") && e.cancelable) e.preventDefault();
+        if (Math.abs(along) < 8 || (d.axis === "x" && along < 0 && !d.caught)) return;
+        d.on = true; this._dragging = true; d.slack = along > 0 ? 8 : -8;
       }
+      if (e.cancelable) e.preventDefault();
+      let p = d.base + along - d.slack;
+      if (p < 0) p = d.axis === "x" || d.scrolls ? 0 : -(-p * 60 * .55) / (60 + .55 * -p) * .35;   // soft edge
+      d.p = p; d.log.push([performance.now(), d.base + along]); if (d.log.length > 12) d.log.shift();
+      if (d.n) draw(d.n, d.axis, p);
     }, { passive: false });
-    document.addEventListener("touchcancel", () => {
-      if (mode === "edge" && dx > 40 && this.backAction()) { const back = this.backAction(); if (el) { el.style.boxShadow = ""; settle(el, "translateX(105%)", back); } else back(); mode = null; el = null; return; }
-      if (el) { el.style.boxShadow = ""; settle(el, mode === "sheet" ? "translateY(0)" : "translateX(0)"); }
-      mode = null; el = null;
-    }, { passive: true });
-    document.addEventListener("touchend", () => {
-      const fast = Date.now() - t0 < 260;
-      if (mode === "sheet" && el) {
-        const node = el;
-        if (dy > 110 || (fast && dy > 50)) settle(node, "translateY(110%)", () => { if (node.id === "vp-award-sheet") this.closeAwardSheet(); else if (node.id === "vp-points-sheet") this.setState({ pointsOpen: false }); else if (node.id === "vp-pin-sheet") this.setState({ pinId: null }); else { const v = node.previousElementSibling; if (v && v.onclick !== undefined) v.click(); } });
-        else settle(node, "translateY(0)");
-      } else if (mode === "edge") {
-        const back = this.backAction(), node = el, go = back && dx > 40 && Math.abs(dy) < Math.max(80, dx);
-        if (node) { node.style.boxShadow = ""; if (go) settle(node, "translateX(105%)", back); else settle(node, "translateX(0)"); }
-        else if (go) back();
-      }
-      mode = null; el = null;
-    }, { passive: true });
+    const finish = cancelled => {
+      const d = g; g = null; this._dragging = false; if (!d || !(d.on || d.caught)) return;
+      const v = d.on ? speed(d) : 0;
+      if (!d.n) { if (d.on && v > -100 && d.p + v * .25 > 60) d.close(); return; }
+      const size = d.axis === "y" ? d.n.offsetHeight : d.n.offsetWidth, far = Math.min(size * .4, 150);
+      // where it would end up at this speed decides it, not where the finger let go
+      const go = d.on && v > -100 && (cancelled ? d.axis === "x" && d.p > 40 : d.p + v * .25 > far);
+      if (go) leave(d, v); else stay(d, v);
+    };
+    document.addEventListener("touchcancel", () => finish(true), { passive: true });
+    document.addEventListener("touchend", () => finish(false), { passive: true });
   }
 
   setupPullToRefresh() {
