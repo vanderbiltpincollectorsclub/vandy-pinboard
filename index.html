@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vandy Pinboard</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,8 +14,16 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <script>window.__VP_NATIVE = true; window.__VP_WEB = true;
-["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
-document.addEventListener("touchmove", function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// iPhones ignore maximum-scale for pinching (so zoom still works) but use it to stop the page jumping when a text box is tapped
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) { var vpMeta = document.querySelector("meta[name=viewport]"); vpMeta.content += ", maximum-scale=1"; }
+// Keyboard use: Tab shows an outline, Enter or Space presses anything tappable, Escape closes the open sheet
+document.addEventListener("keydown", function (e) {
+  var el = e.target;
+  if (e.key === "Tab") document.documentElement.setAttribute("data-kb", "");
+  else if ((e.key === "Enter" || e.key === " ") && el && el.tagName === "DIV" && /^(button|link)$/.test(el.getAttribute("role") || "")) { e.preventDefault(); if (!e.repeat) el.click(); }
+  else if (e.key === "Escape") { var b = Array.prototype.filter.call(document.querySelectorAll("[data-close]"), function (x) { return x.getClientRects().length; }).pop(); if (b) b.click(); }
+}, true);
+document.addEventListener("pointerdown", function () { document.documentElement.removeAttribute("data-kb"); }, true);
 (function () {
   var installed = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
@@ -89,8 +97,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-wi
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
 /* iPhone draws the date/time at the top of the box: pad it into the middle instead */
 input[type=date],input[type=time]{line-height:20px;padding-top:12px!important;padding-bottom:12px!important}
-html,body{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-x pan-y}
-x-dc *{touch-action:pan-x pan-y}
+[data-kb] :focus-visible{outline:3px solid var(--gold-deep)!important;outline-offset:2px!important}
+html,body{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-x pan-y pinch-zoom}
+x-dc *{touch-action:pan-x pan-y pinch-zoom}
 x-dc button{transition:transform .12s ease, opacity .12s ease}
 
 
@@ -167,8 +176,8 @@ html.vp-gate #vp-install{color:#F5F3EF}
   -webkit-mask:radial-gradient(circle at 0 0,#0000 10px,#000 10.5px) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 10px,#000 10.5px) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 10px,#000 10.5px) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 10px,#000 10.5px) bottom right/51% 51% no-repeat;
   mask:radial-gradient(circle at 0 0,#0000 10px,#000 10.5px) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 10px,#000 10.5px) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 10px,#000 10.5px) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 10px,#000 10.5px) bottom right/51% 51% no-repeat}
 .vp-tkf{position:absolute;inset:0;pointer-events:none}.vp-tkf svg{position:absolute;inset:0;display:block}
-[data-vp-theme="dark"] .vp-tk{--tk-bg:#F6EFDD;--tk-ink:#1C1C1C;--tk-sub:#5B564C;--tk-tag:#9A7631;--tk-frame:#1C1C1C;--tk-ray:rgba(176,138,62,.24);--tk-stub:#CFAE70;--tk-stub-ink:#1C1C1C;--tk-stub-frame:rgba(28,28,28,.55)}
-@media (prefers-color-scheme: dark){[data-vp-theme]:not([data-vp-theme="light"]) .vp-tk{--tk-bg:#F6EFDD;--tk-ink:#1C1C1C;--tk-sub:#5B564C;--tk-tag:#9A7631;--tk-frame:#1C1C1C;--tk-ray:rgba(176,138,62,.24);--tk-stub:#CFAE70;--tk-stub-ink:#1C1C1C;--tk-stub-frame:rgba(28,28,28,.55)}}
+[data-vp-theme="dark"] .vp-tk{--tk-bg:#F6EFDD;--tk-ink:#1C1C1C;--tk-sub:#5B564C;--tk-tag:#7A5A1C;--tk-frame:#1C1C1C;--tk-ray:rgba(176,138,62,.24);--tk-stub:#CFAE70;--tk-stub-ink:#1C1C1C;--tk-stub-frame:rgba(28,28,28,.55)}
+@media (prefers-color-scheme: dark){[data-vp-theme]:not([data-vp-theme="light"]) .vp-tk{--tk-bg:#F6EFDD;--tk-ink:#1C1C1C;--tk-sub:#5B564C;--tk-tag:#7A5A1C;--tk-frame:#1C1C1C;--tk-ray:rgba(176,138,62,.24);--tk-stub:#CFAE70;--tk-stub-ink:#1C1C1C;--tk-stub-frame:rgba(28,28,28,.55)}}
 [data-vp-theme="dark"] .vp-hubrank{color:var(--vp-rk)!important}@media (prefers-color-scheme: dark){[data-vp-theme]:not([data-vp-theme="light"]) .vp-hubrank{color:var(--vp-rk)!important}}
 </style>
 </head>
@@ -228,9 +237,9 @@ html.vp-gate #vp-install{color:#F5F3EF}
 :root{color-scheme:light dark;
 --bg:#ffffff;--card:#F5F3EF;--surface:#F5F3EF;--surface2:#EFEBE3;--surface3:#F8F7F4;--surface4:#E4E4E4;
 --line:#E4E4E4;--line2:#EEEEEE;--bar:rgba(255,255,255,.93);
---ink:#1C1C1C;--ink2:#4A4A4A;--ink3:#666666;--ink4:#666666;--ink5:#8A8A8A;--ink6:#777777;
+--ink:#1C1C1C;--ink2:#4A4A4A;--ink3:#666666;--ink4:#666666;--ink5:#707070;--ink6:#777777;
 --panel:#1C1C1C;--panel2:#2A2A2A;--panel-fg:#ffffff;--on-gold:#1C1C1C;
---gold:#CFAE70;--gold-deep:#946E24;--gold-2:#B49248;--gold-3:#7A5A1C;--gold-mid:#CFAE70;--gold-soft:#E0D5C0;
+--gold:#CFAE70;--gold-deep:#8A661F;--gold-2:#B49248;--gold-3:#7A5A1C;--gold-mid:#CFAE70;--gold-soft:#E0D5C0;
 --gold-tint:#E0D5C0;--gold-tint2:#EFE8DA;--gold-tint3:#F8F5EE;
 --blue:#5F7A8F;--blue2:#8C9DAB;--blue-l:#BAC7D1;--blue-tint:#BAC7D1;--blue-tint2:#DCE3E8;--blue-tint3:#EDF1F4;
 --navy:#1C1C1C;--navy-fg:#1C1C1C;--navy-deep:#141414;
@@ -249,9 +258,9 @@ body{margin:0;-webkit-tap-highlight-color:transparent;background:var(--page1);fo
 [data-vp-theme="light"]{color-scheme:light;
 --bg:#ffffff;--card:#F5F3EF;--surface:#F5F3EF;--surface2:#EFEBE3;--surface3:#F8F7F4;--surface4:#E4E4E4;
 --line:#E4E4E4;--line2:#EEEEEE;--bar:rgba(255,255,255,.93);
---ink:#1C1C1C;--ink2:#4A4A4A;--ink3:#666666;--ink4:#666666;--ink5:#8A8A8A;--ink6:#777777;
+--ink:#1C1C1C;--ink2:#4A4A4A;--ink3:#666666;--ink4:#666666;--ink5:#707070;--ink6:#777777;
 --panel:#1C1C1C;--panel2:#2A2A2A;--panel-fg:#ffffff;--on-gold:#1C1C1C;
---gold:#CFAE70;--gold-deep:#946E24;--gold-2:#B49248;--gold-3:#7A5A1C;--gold-mid:#CFAE70;--gold-soft:#E0D5C0;
+--gold:#CFAE70;--gold-deep:#8A661F;--gold-2:#B49248;--gold-3:#7A5A1C;--gold-mid:#CFAE70;--gold-soft:#E0D5C0;
 --gold-tint:#E0D5C0;--gold-tint2:#EFE8DA;--gold-tint3:#F8F5EE;
 --blue:#5F7A8F;--blue2:#8C9DAB;--blue-l:#BAC7D1;--blue-tint:#BAC7D1;--blue-tint2:#DCE3E8;--blue-tint3:#EDF1F4;
 --navy:#1C1C1C;--navy-fg:#1C1C1C;--navy-deep:#141414;
@@ -259,9 +268,9 @@ body{margin:0;-webkit-tap-highlight-color:transparent;background:var(--page1);fo
 [data-vp-theme="dark"]{color-scheme:dark;
 --bg:#ffffff;--card:#F5F3EF;--surface:#F5F3EF;--surface2:#EFEBE3;--surface3:#F8F7F4;--surface4:#E4E4E4;
 --line:#E4E4E4;--line2:#EEEEEE;--bar:rgba(255,255,255,.93);
---ink:#1C1C1C;--ink2:#4A4A4A;--ink3:#666666;--ink4:#666666;--ink5:#8A8A8A;--ink6:#777777;
+--ink:#1C1C1C;--ink2:#4A4A4A;--ink3:#666666;--ink4:#666666;--ink5:#707070;--ink6:#777777;
 --panel:#1C1C1C;--panel2:#2A2A2A;--panel-fg:#ffffff;--on-gold:#1C1C1C;
---gold:#CFAE70;--gold-deep:#946E24;--gold-2:#B49248;--gold-3:#7A5A1C;--gold-mid:#CFAE70;--gold-soft:#E0D5C0;
+--gold:#CFAE70;--gold-deep:#8A661F;--gold-2:#B49248;--gold-3:#7A5A1C;--gold-mid:#CFAE70;--gold-soft:#E0D5C0;
 --gold-tint:#E0D5C0;--gold-tint2:#EFE8DA;--gold-tint3:#F8F5EE;
 --blue:#5F7A8F;--blue2:#8C9DAB;--blue-l:#BAC7D1;--blue-tint:#BAC7D1;--blue-tint2:#DCE3E8;--blue-tint3:#EDF1F4;
 --navy:#1C1C1C;--navy-fg:#1C1C1C;--navy-deep:#141414;
@@ -317,20 +326,20 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* dark mode: the Leaderboard, Collection and profile stat cards flip to cream */
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv]{background:#F5F3EF!important;color:#1C1C1C!important;box-shadow:none!important}
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="color: rgb(255, 255, 255)"]{color:#1C1C1C!important}
-[data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="color: rgba(255, 255, 255"]{color:rgba(28,28,28,.62)!important}
+[data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="color: rgba(255, 255, 255"]{color:rgba(28,28,28,.72)!important}
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="background: rgba(255, 255, 255"]{background:rgba(28,28,28,.08)!important}
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="border-top: 1px solid rgba(255, 255, 255"]{border-top-color:rgba(28,28,28,.12)!important}
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="color: rgb(224, 196, 138)"]{color:#946E24!important}
-[data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="color: rgba(224, 196, 138"]{color:rgba(148,110,36,.75)!important}
+[data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="color: rgba(224, 196, 138"]{color:#7A5A1C!important}
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] [style*="background: rgb(254, 238, 182)"]{background:#946E24!important;box-shadow:0 0 0 3px rgba(148,110,36,.22)!important}
 [data-vp-theme="dark"] [data-g="hero"][data-inv][data-inv] path[stroke^="rgba(255,255,255"]{stroke:rgba(28,28,28,.1)!important}
 @media (prefers-color-scheme: dark){[data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv]{background:#F5F3EF!important;color:#1C1C1C!important;box-shadow:none!important}
 [data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="color: rgb(255, 255, 255)"]{color:#1C1C1C!important}
-[data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="color: rgba(255, 255, 255"]{color:rgba(28,28,28,.62)!important}
+[data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="color: rgba(255, 255, 255"]{color:rgba(28,28,28,.72)!important}
 [data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="background: rgba(255, 255, 255"]{background:rgba(28,28,28,.08)!important}
 [data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="border-top: 1px solid rgba(255, 255, 255"]{border-top-color:rgba(28,28,28,.12)!important}
 [data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="color: rgb(224, 196, 138)"]{color:#946E24!important}
-[data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="color: rgba(224, 196, 138"]{color:rgba(148,110,36,.75)!important}
+[data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="color: rgba(224, 196, 138"]{color:#7A5A1C!important}
 [data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] [style*="background: rgb(254, 238, 182)"]{background:#946E24!important;box-shadow:0 0 0 3px rgba(148,110,36,.22)!important}
 [data-vp-theme]:not([data-vp-theme="light"]) [data-g="hero"][data-inv][data-inv] path[stroke^="rgba(255,255,255"]{stroke:rgba(28,28,28,.1)!important}}
 .vp-ios [data-g="card"]{box-shadow:var(--sh-card)!important}
@@ -344,7 +353,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* an open member profile / panel sits above the tab's condensed bar; the panel only scrolls up and down,
    so a sideways swipe is always the swipe-back gesture */
 [data-vp-theme]:has([data-g="tabpanel"]:not([data-vp-ghost])) :is([data-g="topcover"],[data-g="topbar"]){z-index:auto!important}
-[data-g="tabpanel"],[data-g="fullpanel"]{overflow-x:hidden;touch-action:pan-y}
+[data-g="tabpanel"],[data-g="fullpanel"]{overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .vp-ios #appscroll{padding-top:64px!important}
 .vp-ios [data-g="fullpanel"]{z-index:7}
 .vp-ios [data-vp-theme]:has([data-vp-in="vpSheet"],[data-vp-in="vpVeil"]) [data-vp-tabbar]{z-index:auto}
@@ -414,7 +423,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 
 <sc-if value="{{ bannerOn }}" hint-placeholder-val="{{ true }}">
-<div onClick="{{ openDrops }}" style="display:flex;align-items:center;gap:12px;padding:12px 12px;margin-bottom:16px;border-radius:24px;background:var(--panel);color:var(--panel-fg);cursor:pointer">
+<div role="link" tabindex="0" onClick="{{ openDrops }}" style="display:flex;align-items:center;gap:12px;padding:12px 12px;margin-bottom:16px;border-radius:24px;background:var(--panel);color:var(--panel-fg);cursor:pointer">
 <div style="width:44px;height:44px;flex:none;border-radius:16px;overflow:hidden"><sc-if value="{{ newestHasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ newestImg }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-soft)">New pin drop</div>
@@ -427,7 +436,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <sc-if value="{{ firstRun }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 24px;margin-bottom:16px;box-shadow:var(--sh-card, 0 2px 10px rgba(28,28,28,.05))">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:8px">Welcome</div>
-<div style="font-family:'Oswald',sans-serif;font-size:27px;line-height:1.08;margin-bottom:16px;text-wrap:pretty">Your board is empty</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:27px;line-height:1.08;margin-bottom:16px;text-wrap:pretty">Your board is empty</div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;gap:12px;align-items:center">
 <div style="width:27px;height:27px;flex:none;border-radius:999px;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:13px">1</div>
@@ -458,7 +467,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="min-width:0;font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ stTag }}</div>
 <div style="flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:999px;background:{{ stChipBg }};color:{{ stChipFg }};font-size:12px;font-weight:800;white-space:nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M9.5 2h5"></path></svg>{{ stChip }}</div>
 </div>
-<div onClick="{{ openPoints }}" style="display:flex;align-items:center;gap:24px;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ openPoints }}" style="display:flex;align-items:center;gap:24px;cursor:pointer">
 <sc-if value="{{ stLive }}" hint-placeholder-val="{{ true }}"><div style="position:relative;width:120px;height:120px;flex:none">
 <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" style="position:absolute;inset:0;display:block;overflow:visible">
 <defs><linearGradient id="vp-hub-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ hubM1 }}"></stop><stop offset=".45" stop-color="{{ hubM2 }}"></stop><stop offset="1" stop-color="{{ hubM3 }}"></stop></linearGradient></defs>
@@ -476,11 +485,11 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 </div>
 </div>
-<div onClick="{{ goLeaderboard }}" style="display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:{{ hubRule }};cursor:pointer">
+<div role="link" tabindex="0" onClick="{{ goLeaderboard }}" style="display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:{{ hubRule }};cursor:pointer">
 <sc-if value="{{ stNotLate }}" hint-placeholder-val="{{ true }}"><div style="flex:none;font-family:'Oswald',sans-serif;font-size:34px;line-height:1">{{ stPlace }}</div></sc-if>
 <sc-if value="{{ stShowLine }}" hint-placeholder-val="{{ false }}"><div style="flex:1;min-width:0;font-size:14px;line-height:1.3;color:rgba(255,255,255,.8)">{{ stLine }}</div></sc-if>
 <sc-if value="{{ stAhead }}" hint-placeholder-val="{{ true }}">
-<div onClick="{{ openAhead }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.1);cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ openAhead }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.1);cursor:pointer">
 <div style="width:34px;height:34px;flex:none;border-radius:999px;overflow:hidden;background:#D9E1EA;color:#1F3344;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"><sc-if value="{{ aheadHasFav }}" hint-placeholder-val="{{ false }}"><img src="{{ aheadFavImg }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ aheadNoFav }}" hint-placeholder-val="{{ true }}">{{ aheadInitial }}</sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="font-size:14px;font-weight:700">{{ aheadName }}</div>
@@ -497,24 +506,24 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 
 <div style="display:flex;gap:8px;margin-bottom:16px">
-<div onClick="{{ goMissing }}" style="flex:1;min-width:0;background:var(--surface);border-radius:24px;padding:16px 16px;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ goMissing }}" style="flex:1;min-width:0;background:var(--surface);border-radius:24px;padding:16px 16px;cursor:pointer">
 <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:var(--ink3)">Missing</div>
 <div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1">{{ myMissing }}</div>
 </div>
-<div onClick="{{ goTrade }}" style="flex:1;min-width:0;background:var(--blue-tint2);border-radius:24px;padding:16px 16px;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ goTrade }}" style="flex:1;min-width:0;background:var(--blue-tint2);border-radius:24px;padding:16px 16px;cursor:pointer">
 <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:var(--navy-fg)">Traded</div>
 <div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1;color:var(--navy-fg)">{{ myTraded }}</div>
 </div>
-<div onClick="{{ goAwards }}" style="flex:1;min-width:0;background:var(--gold);color:var(--on-gold);border-radius:24px;padding:16px 16px;cursor:pointer">
-<div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:rgba(28,28,28,.65)">Awards</div>
-<div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1">{{ myAwardsEarned }}<span style="font-size:15px;color:rgba(28,28,28,.55)">/{{ myAwardsTotal }}</span></div>
+<div role="button" tabindex="0" onClick="{{ goAwards }}" style="flex:1;min-width:0;background:var(--gold);color:var(--on-gold);border-radius:24px;padding:16px 16px;cursor:pointer">
+<div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:rgba(28,28,28,.85)">Awards</div>
+<div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1">{{ myAwardsEarned }}<span style="font-size:15px;color:rgba(28,28,28,.85)">/{{ myAwardsTotal }}</span></div>
 </div>
 </div>
 
 </sc-if>
 
 <sc-if value="{{ hasMatchCard }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ goMatches }}" data-g="card" style="display:flex;gap:12px;align-items:center;padding:16px 16px;margin-top:16px;border-radius:24px;background:var(--card);cursor:pointer;box-shadow:var(--sh-card, 0 2px 10px rgba(28,28,28,.05))">
+<div role="button" tabindex="0" onClick="{{ goMatches }}" data-g="card" style="display:flex;gap:12px;align-items:center;padding:16px 16px;margin-top:16px;border-radius:24px;background:var(--card);cursor:pointer;box-shadow:var(--sh-card, 0 2px 10px rgba(28,28,28,.05))">
 <div style="display:flex;flex:none">
 <sc-for list="{{ matchThumbs }}" as="t" hint-placeholder-count="3">
 <div style="width:40px;height:40px;margin-right:-10px;border-radius:16px;overflow:hidden;background:var(--surface);border:2px solid var(--card)"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
@@ -532,7 +541,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="font-size:12.5px;line-height:1.4;color:var(--ink2);margin-top:3px">Confirm <strong style="color:var(--ink)">{{ acctEmailShown }}</strong> to trade and message.</div>
 <sc-if value="{{ verifySent }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:8px;margin-top:12px">
-<input value="{{ verifyCode }}" onInput="{{ onVerifyCode }}" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" style="flex:1;min-width:0;height:44px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="6-digit code" value="{{ verifyCode }}" onInput="{{ onVerifyCode }}" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" style="flex:1;min-width:0;height:44px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <button onClick="{{ confirmVerify }}" style="flex:none;height:44px;padding:0 16px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">Confirm</button>
 </div>
 </sc-if>
@@ -557,7 +566,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 12px">Season challenges</div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <sc-for list="{{ homeChallenges }}" as="ch" hint-placeholder-count="2">
-<div onClick="{{ ch.open }}" style="cursor:{{ ch.cursor }};display:flex;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-radius:16px;background:var(--bg);border:1.5px solid var(--ink);box-shadow:2px 2px 0 rgba(28,28,28,.55)">
+<div role="button" tabindex="0" onClick="{{ ch.open }}" style="cursor:{{ ch.cursor }};display:flex;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-radius:16px;background:var(--bg);border:1.5px solid var(--ink);box-shadow:2px 2px 0 rgba(28,28,28,.55)">
 <div style="position:relative;width:42px;height:50px;flex:none"><svg viewBox="0 0 100 112" width="42" height="50" aria-hidden="true" style="display:block"><defs><linearGradient id="{{ ch.gid }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ ch.c1 }}"></stop><stop offset="1" stop-color="{{ ch.c2 }}"></stop></linearGradient></defs><path d="M14 4 L86 4 Q94 4 94 12 L94 104 L50 84 L6 104 L6 12 Q6 4 14 4Z" fill="#CFAE70"></path><path d="M18 11 L82 11 Q87 11 87 16 L87 92 L50 75 L13 92 L13 16 Q13 11 18 11Z" fill="url(#{{ ch.gid }})"></path></svg><sc-if value="{{ ch.notDone }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:0;right:0;top:9px;text-align:center;font-family:'Oswald',sans-serif;font-size:{{ ch.markSize }};line-height:1.2;color:#ffffff">{{ ch.count }}</div></sc-if><sc-if value="{{ ch.done }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-label="Done" style="position:absolute;left:10px;top:8px"><path d="{{ ch.iconD }}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="font-family:'Oswald',sans-serif;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ch.title }}</div>
@@ -571,7 +580,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </sc-if>
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 12px">Next pin drop</div>
 <sc-if value="{{ hasNextDrop }}" hint-placeholder-val="{{ false }}">
-<div class="vp-tk"><div style="-webkit-mask:linear-gradient(#000,#000) left / 76px 100% no-repeat, linear-gradient(#000,#000) right / calc(100% - 78px) 100% no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 11px) 76px 11px / 2px calc(100% - 22px) no-repeat;mask:linear-gradient(#000,#000) left / 76px 100% no-repeat, linear-gradient(#000,#000) right / calc(100% - 78px) 100% no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 11px) 76px 11px / 2px calc(100% - 22px) no-repeat"><div onClick="{{ openDropDetail }}" style="position:relative;display:flex;align-items:stretch;min-height:100px;border-radius:0;overflow:hidden;background:var(--tk-bg);color:var(--tk-ink);cursor:pointer;filter:drop-shadow(0 3px 8px rgba(28,28,28,.16));-webkit-mask:radial-gradient(circle 9px at 77px 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 77px 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;mask:radial-gradient(circle 9px at 77px 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 77px 100%, transparent 98%, #000) bottom / 100% 51% no-repeat">
+<div class="vp-tk"><div style="-webkit-mask:linear-gradient(#000,#000) left / 76px 100% no-repeat, linear-gradient(#000,#000) right / calc(100% - 78px) 100% no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 11px) 76px 11px / 2px calc(100% - 22px) no-repeat;mask:linear-gradient(#000,#000) left / 76px 100% no-repeat, linear-gradient(#000,#000) right / calc(100% - 78px) 100% no-repeat, repeating-linear-gradient(#000 0 6px, transparent 6px 11px) 76px 11px / 2px calc(100% - 22px) no-repeat"><div role="button" tabindex="0" onClick="{{ openDropDetail }}" style="position:relative;display:flex;align-items:stretch;min-height:100px;border-radius:0;overflow:hidden;background:var(--tk-bg);color:var(--tk-ink);cursor:pointer;filter:drop-shadow(0 3px 8px rgba(28,28,28,.16));-webkit-mask:radial-gradient(circle 9px at 77px 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 77px 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;mask:radial-gradient(circle 9px at 77px 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 77px 100%, transparent 98%, #000) bottom / 100% 51% no-repeat">
 <div style="position:relative;z-index:1;width:76px;flex:none;background:transparent;color:var(--tk-stub-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0">
 <div style="font-size:11px;font-weight:900;letter-spacing:.14em">{{ dropMon }}</div>
 <div style="font-family:'Oswald',sans-serif;font-size:32px;line-height:1">{{ dropDay }}</div>
@@ -598,7 +607,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div class="vp-tkf" aria-hidden="true"></div>
 <div style="position:relative;flex:1;min-width:0;padding:15px 10px 15px 22px;display:flex;flex-direction:column;justify-content:center">
 <div style="font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--tk-tag);white-space:nowrap">COMING SOON</div>
-<div style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.12;margin-top:3px">No drop announced yet</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.12;margin-top:3px">No drop announced yet</div>
 <div style="font-size:11.5px;line-height:1.35;color:var(--tk-sub);margin-top:4px">Join the GroupMe ↗</div>
 </div>
 <div style="position:relative;width:64px;height:64px;flex:none;align-self:center;margin-right:20px;border-radius:999px;border:3px dashed color-mix(in srgb, var(--tk-tag) 60%, var(--tk-bg));background:var(--tk-bg);box-sizing:border-box"></div>
@@ -608,7 +617,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 12px">Newest pins</div>
 <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin:0 -20px;padding-left:20px;padding-right:20px">
 <sc-for list="{{ latest }}" as="pin" hint-placeholder-count="5">
-<div onClick="{{ pin.open }}" style="width:118px;flex:none;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ pin.open }}" style="width:118px;flex:none;cursor:pointer">
 <div style="position:relative;width:118px;height:118px;border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.08))"><sc-if value="{{ pin.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ pin.img }}" alt="{{ pin.name }}" style="width:100%;height:100%;object-fit:cover;display:block;filter:{{ pin.filter }}"></sc-if>
 <sc-if value="{{ pin.secret }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:7px;left:7px;display:inline-flex;align-items:center;gap:3px;padding:3px 8px 3px 8px;border-radius:999px;background:linear-gradient(160deg,#3A3A3A,#1C1C1C);box-shadow:inset 0 0 0 1.5px #CFAE70, 0 2px 5px rgba(28,28,28,.3);color:#E0C48A;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;pointer-events:none"><svg viewBox="0 0 24 24" aria-hidden="true" style="flex:none;width:10px;height:10px"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#E0C48A"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#E0C48A" stroke-width="2.6" stroke-linecap="round"></path></svg>Secret</div></sc-if></div>
 <div style="font-size:12.5px;font-weight:700;line-height:1.25;margin-top:8px">{{ pin.name }}</div>
@@ -620,7 +629,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 <sc-if value="{{ onColl }}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 max(20px, calc((100% - 1080px) / 2));animation:vpTabIn .16s linear both">
-<div style="font-family:'Oswald',sans-serif;font-size:29px;line-height:1.05;margin-bottom:16px;text-align:center">My Collection</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:29px;line-height:1.05;margin-bottom:16px;text-align:center">My Collection</div>
 <div data-g="hero" data-inv="1" style="background:var(--navy);color:#ffffff;border-radius:24px;padding:16px 20px 16px;margin-bottom:16px;box-shadow:var(--sh-hero, 0 6px 18px rgba(28,28,28,.18))">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
 <div style="position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:800;color:#ffffff;white-space:nowrap">{{ seasonLabel }}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
@@ -644,7 +653,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="position:absolute;left:16px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--ink4)">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg>
 </div>
-<input value="{{ query }}" onChange="{{ setQuery }}" placeholder="Search pins" style="width:100%;height:44px;box-sizing:border-box;padding:0 42px 0 42px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;outline:none">
+<input aria-label="Search pins" value="{{ query }}" onChange="{{ setQuery }}" placeholder="Search pins" style="width:100%;height:44px;box-sizing:border-box;padding:0 42px 0 42px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;outline:none">
 <sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}">
 <button onClick="{{ clearQuery }}" aria-label="Clear search" style="position:absolute;right:8px;top:7px;width:30px;height:30px;border:none;border-radius:999px;background:var(--surface);color:var(--ink3);font-size:14px;cursor:pointer">✕</button>
 </sc-if>
@@ -658,7 +667,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 <button onClick="{{ toggleSortMenu }}" aria-label="Sort pins" style="flex:none;height:40px;padding:0 16px;border:none;border-radius:999px;background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:8px;font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold-deep)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"></path></svg>{{ sortNow }}</button>
 <sc-if value="{{ sortMenuOpen }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ toggleSortMenu }}" style="position:fixed;inset:0;z-index:6"></div>
+<div data-close="1" onClick="{{ toggleSortMenu }}" style="position:fixed;inset:0;z-index:6"></div>
 <div data-g="card" style="position:absolute;right:0;top:46px;z-index:7;width:236px;padding:8px;border-radius:24px;background:var(--card);box-shadow:0 12px 30px rgba(28,28,28,.2);animation:vpFade .16s ease both">
 <div style="padding:8px 12px 8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4)">Sort by</div>
 <sc-for list="{{ sortChips }}" as="sc" hint-placeholder-count="3">
@@ -682,7 +691,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 <div style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ gridGap }}">
 <sc-for list="{{ collPins }}" as="pin" hint-placeholder-count="12">
-<div onPointerDown="{{ pin.down }}" onContextMenu="{{ pin.ctx }}" onClick="{{ pin.click }}" style="min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation">
+<div role="button" tabindex="0" onPointerDown="{{ pin.down }}" onContextMenu="{{ pin.ctx }}" onClick="{{ pin.click }}" style="min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation">
 <div style="position:relative;width:100%;aspect-ratio:1;border-radius:{{ tileRadius }};overflow:hidden;background:var(--surface);border:3px solid {{ pin.ring }};box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.07));">
 <sc-if value="{{ pin.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ pin.img }}" alt="{{ pin.name }}" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;filter:{{ pin.filter }};pointer-events:none"></sc-if>
 <sc-if value="{{ pin.noImg }}" hint-placeholder-val="{{ false }}">
@@ -704,7 +713,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 <sc-if value="{{ collEmpty }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 20px;text-align:center">
-<div style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15;margin-bottom:8px">No pins match</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15;margin-bottom:8px">No pins match</div>
 <div style="font-size:13px;line-height:1.5;color:var(--ink2)">Try a different search or filter.</div>
 </div>
 </sc-if>
@@ -713,7 +722,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 <sc-if value="{{ onLead }}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 max(20px, calc((100% - 700px) / 2));animation:vpTabIn .16s linear both">
-<div style="font-family:'Oswald',sans-serif;font-size:29px;line-height:1.05;margin-bottom:16px;text-align:center">Leaderboard</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:29px;line-height:1.05;margin-bottom:16px;text-align:center">Leaderboard</div>
 <div data-g="hero" data-inv="1" style="background:var(--navy);color:#ffffff;border-radius:24px;padding:16px 16px 16px;margin-bottom:12px;box-shadow:var(--sh-hero, 0 6px 18px rgba(28,28,28,.18))">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:16px">
 <div style="position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:800;color:#ffffff;white-space:nowrap">{{ leadSeasonLabel }}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
@@ -734,14 +743,14 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <sc-if value="{{ leadHasRecap }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openLeadRecap }}" style="width:100%;height:46px;margin:-2px 0 12px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',sans-serif;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">{{ leadRecapLabel }}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if>
 <div style="position:relative;margin-bottom:16px">
 <div style="position:absolute;left:16px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--ink4)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg></div>
-<input value="{{ leadQuery }}" onInput="{{ onLeadQuery }}" placeholder="Search members by name or @handle" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:44px;box-sizing:border-box;padding:0 42px 0 42px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;outline:none">
+<input aria-label="Search members by name or @handle" value="{{ leadQuery }}" onInput="{{ onLeadQuery }}" placeholder="Search members by name or @handle" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:44px;box-sizing:border-box;padding:0 42px 0 42px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;outline:none">
 <sc-if value="{{ hasLeadQuery }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearLeadQuery }}" aria-label="Clear search" style="position:absolute;right:8px;top:7px;width:30px;height:30px;border:none;border-radius:999px;background:var(--surface);color:var(--ink3);font-size:14px;cursor:pointer">✕</button></sc-if>
 </div>
 <sc-if value="{{ leadFresh }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:12px">New season! Points start with the first {{ leadSeasonShort }} pin. Trades count now.</div></sc-if>
 <sc-if value="{{ leadNoHits }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:12px">No member matches “{{ leadQuery }}”.</div></sc-if>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ leadRows }}" as="row" hint-placeholder-count="8">
-<div onClick="{{ row.open }}" style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:24px;background:{{ row.bg }};border:1.5px solid {{ row.border }};cursor:pointer;box-shadow:var(--sh-row, 0 2px 8px rgba(28,28,28,.05))">
+<div role="button" tabindex="0" onClick="{{ row.open }}" style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:24px;background:{{ row.bg }};border:1.5px solid {{ row.border }};cursor:pointer;box-shadow:var(--sh-row, 0 2px 8px rgba(28,28,28,.05))">
 <sc-if value="{{ row.isTop3 }}" hint-placeholder-val="{{ false }}"><div style="position:relative;width:34px;height:34px;flex:none"><svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true" style="display:block;filter:drop-shadow(0 2px 3px rgba(28,28,28,.25))"><defs><linearGradient id="{{ row.coin.gid }}-r" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="{{ row.coin.r1 }}"></stop><stop offset=".45" stop-color="{{ row.coin.r2 }}"></stop><stop offset="1" stop-color="{{ row.coin.r3 }}"></stop></linearGradient><linearGradient id="{{ row.coin.gid }}-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#333333"></stop><stop offset="1" stop-color="#161616"></stop></linearGradient></defs><path d="{{ row.coin.shape }}" fill="url(#{{ row.coin.gid }}-r)"></path><circle cx="50" cy="50" r="33" fill="url(#{{ row.coin.gid }}-f)"></circle><circle cx="50" cy="50" r="29" fill="none" stroke="{{ row.coin.r2 }}" stroke-opacity=".7" stroke-width="2"></circle></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:15px;color:{{ row.coin.r1 }}">{{ row.place }}</div></div></sc-if><sc-if value="{{ row.notTop3 }}" hint-placeholder-val="{{ true }}"><div style="width:34px;flex:none;text-align:center;font-family:'Oswald',sans-serif;font-size:14px;color:var(--ink4)">{{ row.place }}</div></sc-if>
 <div style="width:40px;height:40px;flex:none;border-radius:999px;overflow:hidden;background:{{ row.avatarBg }};color:{{ row.avatarFg }};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px"><sc-if value="{{ row.hasFav }}" hint-placeholder-val="{{ false }}"><img src="{{ row.favImg }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ row.noFav }}" hint-placeholder-val="{{ true }}">{{ row.initial }}</sc-if></div>
 <div style="flex:1;min-width:0">
@@ -764,7 +773,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 <sc-if value="{{ onTrade }}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 max(20px, calc((100% - 700px) / 2));animation:vpTabIn .16s linear both">
-<div style="font-family:'Oswald',sans-serif;font-size:29px;line-height:1.05;margin-bottom:16px;text-align:center">Trade</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:29px;line-height:1.05;margin-bottom:16px;text-align:center">Trade</div>
 <div style="display:flex;gap:8px;padding:4px;border-radius:999px;background:var(--surface);margin-bottom:16px">
 <button onClick="{{ pickMatches }}" style="flex:1;height:38px;border:none;border-radius:999px;background:{{ matchBg }};color:{{ matchFg }};font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:700;cursor:pointer">Find trades</button>
 <button onClick="{{ pickMessages }}" style="flex:1;height:38px;border:none;border-radius:999px;background:{{ msgBg }};color:{{ msgFg }};font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:700;cursor:pointer">Messages</button>
@@ -777,7 +786,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </sc-if>
 <div style="display:flex;flex-direction:column;gap:12px">
 <sc-for list="{{ threadList }}" as="th" hint-placeholder-count="3">
-<div onClick="{{ th.open }}" data-g="card" style="display:flex;align-items:center;gap:12px;padding:16px 16px;border-radius:24px;background:var(--card);cursor:pointer;box-shadow:var(--sh-card, 0 2px 8px rgba(28,28,28,.05))">
+<div role="button" tabindex="0" onClick="{{ th.open }}" data-g="card" style="display:flex;align-items:center;gap:12px;padding:16px 16px;border-radius:24px;background:var(--card);cursor:pointer;box-shadow:var(--sh-card, 0 2px 8px rgba(28,28,28,.05))">
 <div style="width:40px;height:40px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);color:var(--navy-fg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px"><sc-if value="{{ th.hasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ th.av }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ th.noAv }}" hint-placeholder-val="{{ true }}"><span>{{ th.initial }}</span></sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="display:flex;align-items:baseline;gap:8px">
@@ -794,14 +803,14 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </div>
 </sc-for>
 </div>
-<sc-if value="{{ noThreads }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 20px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">No messages yet</div></div></sc-if>
+<sc-if value="{{ noThreads }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 20px;text-align:center"><div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">No messages yet</div></div></sc-if>
 <sc-if value="{{ hasArchived }}" hint-placeholder-val="{{ false }}">
 <button onClick="{{ toggleArchived }}" style="width:100%;height:40px;margin-top:12px;border:none;background:none;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--gold-deep);cursor:pointer">{{ archivedLabel }}</button>
 <sc-if value="{{ showArchived }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ archivedList }}" as="th" hint-placeholder-count="2">
 <div style="display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:24px;background:var(--surface3)">
-<div onClick="{{ th.open }}" style="flex:1;min-width:0;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ th.open }}" style="flex:1;min-width:0;cursor:pointer">
 <div style="font-size:13.5px;font-weight:700;color:var(--ink2)">{{ th.name }}</div>
 <div style="font-size:12.5px;color:var(--ink4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ th.preview }}</div>
 </div>
@@ -860,7 +869,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 </sc-for>
 <sc-if value="{{ requestsEmpty }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 20px;text-align:center">
-<div style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">No requests yet</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">No requests yet</div>
 </div>
 </sc-if>
 </div>
@@ -875,7 +884,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <sc-if value="{{ hasMyWants }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
 <sc-for list="{{ myWants }}" as="t" hint-placeholder-count="4">
-<div onClick="{{ t.open }}" style="width:52px;height:52px;flex:none;border-radius:16px;overflow:hidden;background:var(--surface);cursor:pointer"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
+<div role="button" tabindex="0" onClick="{{ t.open }}" style="width:52px;height:52px;flex:none;border-radius:16px;overflow:hidden;background:var(--surface);cursor:pointer"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
 </sc-for>
 </div>
 </sc-if>
@@ -889,7 +898,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <sc-if value="{{ hasMyExtras }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
 <sc-for list="{{ myExtras }}" as="t" hint-placeholder-count="4">
-<div onClick="{{ t.open }}" style="position:relative;width:52px;height:52px;flex:none;border-radius:16px;overflow:hidden;background:var(--surface);cursor:pointer"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ t.multi }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:4px;bottom:4px;padding:1px 8px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-size:10.5px;font-weight:800">×{{ t.count }}</div></sc-if></div>
+<div role="button" tabindex="0" onClick="{{ t.open }}" style="position:relative;width:52px;height:52px;flex:none;border-radius:16px;overflow:hidden;background:var(--surface);cursor:pointer"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ t.multi }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:4px;bottom:4px;padding:1px 8px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-size:10.5px;font-weight:800">×{{ t.count }}</div></sc-if></div>
 </sc-for>
 </div>
 </sc-if>
@@ -906,7 +915,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="position:relative">
 <button onClick="{{ m.hide }}" aria-label="Hide this suggestion" style="position:absolute;top:0;right:0;bottom:0;width:84px;border:none;background:none;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;opacity:{{ m.hideOp }};transition:opacity .2s ease"><span style="width:46px;height:46px;border-radius:999px;background:var(--surface4);color:var(--ink2);display:flex;align-items:center;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6"></path><path d="M6.6 6.6C4.4 8 3 10.6 3 12c0 1.5 3.5 7 9 7 1.6 0 3-.4 4.3-1.1"></path></svg></span>Hide</button>
 <div data-g="card" data-sug="{{ m.id }}" onPointerDown="{{ m.down }}" style="position:relative;background:var(--card);border-radius:24px;padding:16px 16px 16px;transform:translateX({{ m.dx }});transition:transform .25s ease;touch-action:pan-y">
-<div onClick="{{ m.open }}" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ m.open }}" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer">
 <div style="width:36px;height:36px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"><sc-if value="{{ m.hasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ m.av }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ m.noAv }}" hint-placeholder-val="{{ true }}">{{ m.initial }}</sc-if></div>
 <div style="flex:1;min-width:0;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</div>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink5)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>
@@ -932,7 +941,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Wanted board</div><div style="font-size:12px;font-weight:700;color:var(--ink4)">{{ wantedSummary }}</div></div>
 <div style="position:relative;margin-bottom:12px">
 <div style="position:absolute;left:15px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--ink4)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg></div>
-<input value="{{ wantQ }}" onInput="{{ onWantQ }}" placeholder="Search wanted pins" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:42px;box-sizing:border-box;padding:0 16px 0 40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;outline:none">
+<input aria-label="Search wanted pins" value="{{ wantQ }}" onInput="{{ onWantQ }}" placeholder="Search wanted pins" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:42px;box-sizing:border-box;padding:0 16px 0 40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;outline:none">
 </div>
 <sc-if value="{{ wantHasMine }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -942,7 +951,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ wantedPins }}" as="w" hint-placeholder-count="3">
 <div data-g="card" style="border-radius:24px;background:{{ w.bg }};border:1.5px solid {{ w.border }};overflow:hidden">
-<div onClick="{{ w.toggle }}" style="display:flex;align-items:center;gap:12px;padding:12px 12px;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ w.toggle }}" style="display:flex;align-items:center;gap:12px;padding:12px 12px;cursor:pointer">
 <div style="width:52px;height:52px;flex:none;border-radius:16px;overflow:hidden;background:var(--surface)"><sc-if value="{{ w.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ w.img }}" alt="{{ w.pinName }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.pinName }}</div>
@@ -958,7 +967,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="padding:0 12px 8px">
 <sc-for list="{{ w.people }}" as="pp" hint-placeholder-count="2">
 <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line2)">
-<div onClick="{{ pp.open }}" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ pp.open }}" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer">
 <div style="width:34px;height:34px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px"><sc-if value="{{ pp.hasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ pp.av }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ pp.noAv }}" hint-placeholder-val="{{ true }}">{{ pp.initial }}</sc-if></div>
 <div style="min-width:0"><div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pp.name }}</div><div style="font-size:12px;color:var(--ink3)">{{ pp.sub }}</div></div>
 </div>
@@ -986,10 +995,10 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 <sc-if value="{{ onProf }}" hint-placeholder-val="{{ false }}">
 <div style="padding:0 max(20px, calc((100% - 700px) / 2));animation:vpTabIn .16s linear both">
-<div class="mc" onClick="{{ openCompare }}" role="button" aria-label="Membership card. Tap to compare boards" style="cursor:pointer;margin-bottom:20px;transform:translateY(var(--vp-mcy,0px));will-change:transform">
+<div role="link" tabindex="0" class="mc" onClick="{{ openCompare }}" aria-label="Membership card. Tap to compare boards" style="cursor:pointer;margin-bottom:20px;transform:translateY(var(--vp-mcy,0px));will-change:transform">
 <div class="rg"></div>
 <div class="sl">V</div><div class="cl">VANDERBILT<br>PIN COLLECTORS CLUB</div>
-<div class="ph" onClick="{{ tapAvatar }}" role="button" aria-label="Change favorite pin" style="cursor:pointer"><sc-if value="{{ profHasAvatar }}" hint-placeholder-val="{{ false }}"><img src="{{ profAvatar }}" alt=""></sc-if><sc-if value="{{ profNoAvatar }}" hint-placeholder-val="{{ true }}"><span>{{ profInitial }}</span></sc-if></div>
+<div tabindex="0" class="ph" onClick="{{ tapAvatar }}" role="button" aria-label="Change favorite pin" style="cursor:pointer"><sc-if value="{{ profHasAvatar }}" hint-placeholder-val="{{ false }}"><img src="{{ profAvatar }}" alt=""></sc-if><sc-if value="{{ profNoAvatar }}" hint-placeholder-val="{{ true }}"><span>{{ profInitial }}</span></sc-if></div>
 <sc-if value="{{ myHasMedal }}" hint-placeholder-val="{{ false }}"><button class="md" onClick="{{ openMyMedals }}" aria-label="Season finishes" style="background:{{ myMedalBg }};color:{{ myMedalFg }}">{{ myMedalN }}</button></sc-if>
 <div class="nm"><div class="nn">{{ profName }}<sc-if value="{{ profOfficer }}" hint-placeholder-val="{{ false }}"><div class="ad">Admin</div></sc-if></div><div class="nd">{{ profHandle }} · {{ profClass }}</div></div>
 <div class="fl"><sc-if value="{{ profHasNo }}" hint-placeholder-val="{{ false }}"><div><div class="k">MEMBER NO.</div><div class="no">{{ profNo }}</div></div></sc-if><sc-if value="{{ profHasSince }}" hint-placeholder-val="{{ false }}"><div><div class="k">SINCE</div><div class="sn">{{ profSince }}</div></div></sc-if></div>
@@ -1002,7 +1011,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <div style="flex:1;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 4px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1">{{ profOwned }}</div><div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-top:8px">Official</div></div>
 <div style="flex:1;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 4px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1">{{ profSecret }}</div><div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-top:8px">Secret</div></div>
 <div style="flex:1;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 4px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1">#{{ profPlace }}</div><div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-top:8px">Place</div></div>
-<div onClick="{{ openPoints }}" style="cursor:pointer;flex:1;background:var(--gold);color:var(--on-gold);border-radius:16px;padding:12px 4px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1">{{ profScore }}</div><div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(28,28,28,.7);margin-top:8px">Points</div></div>
+<div role="button" tabindex="0" onClick="{{ openPoints }}" style="cursor:pointer;flex:1;background:var(--gold);color:var(--on-gold);border-radius:16px;padding:12px 4px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1">{{ profScore }}</div><div style="font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(28,28,28,.85);margin-top:8px">Points</div></div>
 </div>
 
 
@@ -1194,7 +1203,7 @@ Only you see this
 <button onClick="{{ openMemberAwards }}" style="flex:none;border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:800;color:var(--gold-deep);cursor:pointer;white-space:nowrap">See all {{ detailAwardN }} ›</button>
 </div>
 <div role="group" aria-label="Their recent awards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 24px">
-<sc-for list="{{ detailAwardRecent }}" as="mb" hint-placeholder-count="5"><div onClick="{{ mb.open }}" role="button" aria-label="{{ mb.name }}" style="cursor:pointer;position:relative;width:100%;max-width:62px;aspect-ratio:1;margin:0 auto">
+<sc-for list="{{ detailAwardRecent }}" as="mb" hint-placeholder-count="5"><div tabindex="0" onClick="{{ mb.open }}" role="button" aria-label="{{ mb.name }}" style="cursor:pointer;position:relative;width:100%;max-width:62px;aspect-ratio:1;margin:0 auto">
 <sc-if value="{{ mb.hasArt }}" hint-placeholder-val="{{ false }}"><img src="{{ mb.art }}" alt="" style="position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(28,28,28,.25))"></sc-if>
 <sc-if value="{{ mb.noArt }}" hint-placeholder-val="{{ true }}"><svg viewBox="-3 -3 106 106" width="100%" height="100%" aria-hidden="true" style="display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(28,28,28,.28))">
 <defs><linearGradient id="{{ mb.mid }}-r" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="{{ mb.r1 }}"></stop><stop offset=".45" stop-color="{{ mb.r2 }}"></stop><stop offset="1" stop-color="{{ mb.r3 }}"></stop></linearGradient><linearGradient id="{{ mb.mid }}-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ mb.c1 }}"></stop><stop offset="1" stop-color="{{ mb.c2 }}"></stop></linearGradient></defs>
@@ -1211,7 +1220,7 @@ Only you see this
 <div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Looking for</div><sc-if value="{{ detailWantsMore }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openMemberWants }}" style="flex:none;border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:800;color:var(--gold-deep);cursor:pointer;white-space:nowrap">See all {{ detailWantsN }} ›</button></sc-if></div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
 <sc-for list="{{ detailWants4 }}" as="t" hint-placeholder-count="4">
-<div onClick="{{ t.open }}" style="min-width:0;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ t.open }}" style="min-width:0;cursor:pointer">
 <div style="width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.08))"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
 </div>
 </sc-for>
@@ -1222,7 +1231,7 @@ Only you see this
 <div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Up for trade</div><sc-if value="{{ detailExtrasMore }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openMemberExtras }}" style="flex:none;border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:800;color:var(--gold-deep);cursor:pointer;white-space:nowrap">See all {{ detailExtrasN }} ›</button></sc-if></div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
 <sc-for list="{{ detailExtras4 }}" as="t" hint-placeholder-count="4">
-<div onClick="{{ t.open }}" style="min-width:0;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ t.open }}" style="min-width:0;cursor:pointer">
 <div style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.08))"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ t.multi }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:4px;bottom:4px;padding:1px 8px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-size:10.5px;font-weight:800">×{{ t.count }}</div></sc-if></div>
 </div>
 </sc-for>
@@ -1237,7 +1246,7 @@ Only you see this
 </div>
 <div style="display:grid;grid-template-columns:{{ gridCols }};gap:{{ gridGap }}">
 <sc-for list="{{ detailTiles }}" as="pin" hint-placeholder-count="12">
-<div onPointerDown="{{ pin.down }}" onContextMenu="{{ pin.ctx }}" onClick="{{ pin.click }}" style="min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation">
+<div role="button" tabindex="0" onPointerDown="{{ pin.down }}" onContextMenu="{{ pin.ctx }}" onClick="{{ pin.click }}" style="min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation">
 <div style="position:relative;width:100%;aspect-ratio:1;border-radius:{{ tileRadius }};overflow:hidden;background:var(--surface);border:3px solid {{ pin.ring }};box-shadow:var(--sh-tile, 0 2px 8px rgba(28,28,28,.07));">
 <sc-if value="{{ pin.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ pin.img }}" alt="{{ pin.name }}" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;filter:{{ pin.filter }};pointer-events:none"></sc-if>
 <sc-if value="{{ pin.noImg }}" hint-placeholder-val="{{ false }}">
@@ -1281,12 +1290,12 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ pinOpen }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ closePin }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closePin }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div id="vp-pin-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="display:flex;justify-content:center;padding-bottom:12px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
 <button onClick="{{ pinShare }}" aria-label="Share this pin" data-g="circle" style="position:absolute;top:16px;right:16px;z-index:2;width:38px;height:38px;border:none;border-radius:999px;background:var(--surface);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:{{ pinShareOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"></path></svg></button>
 <div style="display:flex;gap:16px;margin-bottom:16px">
-<div onClick="{{ pinZoomOpen }}" role="button" aria-label="See {{ pinName }} full screen" style="width:112px;height:112px;flex:none;border-radius:24px;overflow:hidden;background:var(--surface);border:2.5px solid {{ pinImgRing }};cursor:{{ pinZoomCursor }}">
+<div tabindex="0" onClick="{{ pinZoomOpen }}" role="button" aria-label="See {{ pinName }} full screen" style="width:112px;height:112px;flex:none;border-radius:24px;overflow:hidden;background:var(--surface);border:2.5px solid {{ pinImgRing }};cursor:{{ pinZoomCursor }}">
 <sc-if value="{{ pinHasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ pinImg }}" alt="{{ pinName }}" style="width:100%;height:100%;object-fit:cover;display:block;filter:{{ pinFilter }}"></sc-if>
 <sc-if value="{{ pinNoImg }}" hint-placeholder-val="{{ false }}">
 <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:12px;font-weight:700;color:var(--ink3)">Image coming soon</div>
@@ -1333,7 +1342,7 @@ Only you see this
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:16px 0 12px">Who has an extra</div>
 <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
 <sc-for list="{{ pinHolderList }}" as="h" hint-placeholder-count="3">
-<div onClick="{{ h.open }}" data-g="card" style="display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:24px;background:var(--card);cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ h.open }}" data-g="card" style="display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:24px;background:var(--card);cursor:pointer">
 <div style="width:34px;height:34px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"><sc-if value="{{ h.hasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ h.av }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ h.noAv }}" hint-placeholder-val="{{ true }}"><span>{{ h.initial }}</span></sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="font-size:14px;font-weight:700">{{ h.name }}</div>
@@ -1349,7 +1358,7 @@ Only you see this
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:16px 0 12px">Who's looking for it</div>
 <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px">
 <sc-for list="{{ pinWanterList }}" as="h" hint-placeholder-count="3">
-<div onClick="{{ h.open }}" data-g="card" style="display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:24px;background:var(--card);cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ h.open }}" data-g="card" style="display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:24px;background:var(--card);cursor:pointer">
 <div style="width:34px;height:34px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"><sc-if value="{{ h.hasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ h.av }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ h.noAv }}" hint-placeholder-val="{{ true }}"><span>{{ h.initial }}</span></sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="font-size:14px;font-weight:700">{{ h.name }}</div>
@@ -1378,7 +1387,7 @@ Only you see this
 <button onClick="{{ closePin }}" data-g="glassbtn" style="width:100%;height:46px;margin-top:8px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;cursor:pointer">Close</button>
 </div>
 <sc-if value="{{ pinZoomed }}" hint-placeholder-val="{{ false }}">
-<div id="vp-pin-zoom" onClick="{{ pinZoomClose }}" role="dialog" aria-label="{{ pinName }}" style="position:fixed;inset:0;z-index:90;background:rgba(10,10,10,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(64px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px));animation:vpVeil .25s ease both">
+<div tabindex="0" id="vp-pin-zoom" onClick="{{ pinZoomClose }}" role="dialog" aria-label="{{ pinName }}" style="position:fixed;inset:0;z-index:90;background:rgba(10,10,10,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(64px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px));animation:vpVeil .25s ease both">
 <button onClick="{{ pinZoomClose }}" aria-label="Close" style="position:absolute;top:calc(16px + env(safe-area-inset-top, 0px));right:16px;width:40px;height:40px;border:none;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
 <img src="{{ pinImg }}" alt="{{ pinName }}" style="max-width:min(100%, 560px);max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:24px;filter:{{ pinFilter }};animation:vpZoomIn .32s cubic-bezier(.32,.72,0,1) both">
 <div style="margin-top:16px;font-family:'Oswald',sans-serif;font-size:20px;color:#fff;text-align:center">{{ pinName }}</div>
@@ -1390,7 +1399,7 @@ Only you see this
 <div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <button onClick="{{ closeNotifs }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 16px;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Home</button>
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px">
-<div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1.05">Notifications</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1.05">Notifications</div>
 <sc-if value="{{ hasUnread }}" hint-placeholder-val="{{ false }}">
 <button onClick="{{ markAllRead }}" style="flex:none;border:none;background:none;padding:0 0 4px;font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--gold-deep);cursor:pointer">Mark all read</button>
 </sc-if>
@@ -1398,7 +1407,7 @@ Only you see this
 
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ notifList }}" as="n" hint-placeholder-count="4">
-<div onClick="{{ n.open }}" style="display:flex;gap:12px;align-items:flex-start;padding:16px 16px;border-radius:24px;background:{{ n.bg }};cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ n.open }}" style="display:flex;gap:12px;align-items:flex-start;padding:16px 16px;border-radius:24px;background:{{ n.bg }};cursor:pointer">
 <div style="width:38px;height:38px;flex:none;border-radius:999px;background:{{ n.iconBg }};color:{{ n.iconFg }};display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:14px"><sc-if value="{{ n.isMsg }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg></sc-if><sc-if value="{{ n.isNews }}" hint-placeholder-val="{{ false }}"><svg viewBox="8 12 48 44" width="26" height="26" style="display:block"><circle cx="24" cy="26" r="12" fill="#CFAE70"></circle><circle cx="24" cy="26" r="6.8" fill="none" stroke="#ffffff" stroke-width="2.6"></circle><circle cx="45" cy="22" r="8.5" fill="#8C9DAB"></circle><circle cx="45" cy="22" r="4.4" fill="none" stroke="#EDF1F4" stroke-width="2.1"></circle><circle cx="39" cy="45" r="10" fill="#EFEBE3"></circle><circle cx="39" cy="45" r="5.4" fill="none" stroke="#CFAE70" stroke-width="2.3"></circle><circle cx="17" cy="47" r="6" fill="none" stroke="#777777" stroke-width="2.3"></circle></svg></sc-if><sc-if value="{{ n.plainMark }}" hint-placeholder-val="{{ true }}">{{ n.mark }}</sc-if></div>
 <div style="flex:1;min-width:0">
 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
@@ -1413,7 +1422,7 @@ Only you see this
 </div>
 <sc-if value="{{ notifEmpty }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 20px;text-align:center">
-<div style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">You're all caught up</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">You're all caught up</div>
 </div>
 </sc-if>
 
@@ -1421,10 +1430,10 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ rateOpen }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ skipRate }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both;z-index:20"></div>
+<div data-close="1" onClick="{{ skipRate }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both;z-index:20"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;z-index:21;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="display:flex;justify-content:center;padding-bottom:16px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
-<div style="font-family:'Oswald',sans-serif;font-size:22px;line-height:1.12;margin-bottom:8px">How did the swap with {{ rateName }} go?</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:22px;line-height:1.12;margin-bottom:8px">How did the swap with {{ rateName }} go?</div>
 <div style="font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:16px;text-wrap:pretty">Only club moderators see this. {{ rateName }} is never told what you picked.</div>
 <div style="display:flex;gap:8px;margin-bottom:16px">
 <button onClick="{{ rateGood }}" style="flex:1;padding:16px 12px;border-radius:24px;border:1.5px solid {{ rateGoodBorder }};background:{{ rateGoodBg }};color:var(--ink);font-family:'Inter',system-ui,sans-serif;cursor:pointer">
@@ -1437,7 +1446,7 @@ Only you see this
 </button>
 </div>
 <sc-if value="{{ rateIsBad }}" hint-placeholder-val="{{ false }}">
-<textarea value="{{ rateNote }}" onChange="{{ onRateNote }}" rows="3" placeholder="What happened?" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:14px;line-height:1.45;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none;margin-bottom:4px"></textarea>
+<textarea aria-label="What happened?" value="{{ rateNote }}" onChange="{{ onRateNote }}" rows="3" placeholder="What happened?" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:14px;line-height:1.45;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none;margin-bottom:4px"></textarea>
 </sc-if>
 <button onClick="{{ submitRate }}" style="width:100%;height:50px;margin-top:12px;border:none;border-radius:999px;background:{{ rateBtnBg }};color:{{ rateBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">Submit</button>
 <button onClick="{{ skipRate }}" style="width:100%;height:44px;margin-top:8px;border:none;border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Skip for now</button>
@@ -1447,7 +1456,7 @@ Only you see this
 <sc-if value="{{ dropsOpen }}" hint-placeholder-val="{{ false }}">
 <div data-g="tabpanel" style="position:absolute;top:0;left:0;right:0;bottom:92px;background:var(--bg);overflow-y:auto;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <button onClick="{{ closeDrops }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 16px;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Home</button>
-<div style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1.05;margin-bottom:8px">Pin drops</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:28px;line-height:1.05;margin-bottom:8px">Pin drops</div>
 <div style="height:14px"></div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <sc-for list="{{ dropRows }}" as="d" hint-placeholder-count="6">
@@ -1477,7 +1486,7 @@ Only you see this
 </div>
 <sc-if value="{{ noDrops }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:24px 20px;text-align:center">
-<div style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">No drop announced yet</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:19px;line-height:1.15">No drop announced yet</div>
 <div style="font-size:13px;color:var(--ink3);margin-top:8px;line-height:1.4">New drops are posted in the club GroupMe first.</div>
 </div>
 </sc-if>
@@ -1503,7 +1512,7 @@ Only you see this
 </sc-if>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px">
 <sc-for list="{{ swapGiveList }}" as="p" hint-placeholder-count="8">
-<div onClick="{{ p.toggle }}" style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }};cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ p.toggle }}" style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }};cursor:pointer">
 <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block;filter:{{ p.dim }}"></sc-if>
 <sc-if value="{{ p.check }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;right:3px;bottom:3px;width:19px;height:19px;border-radius:999px;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">✓</div>
@@ -1522,7 +1531,7 @@ Only you see this
 </sc-if>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px">
 <sc-for list="{{ swapGetList }}" as="p" hint-placeholder-count="8">
-<div onClick="{{ p.toggle }}" style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }};cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ p.toggle }}" style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }};cursor:pointer">
 <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block;filter:{{ p.dim }}"></sc-if>
 <sc-if value="{{ p.check }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;right:3px;bottom:3px;width:19px;height:19px;border-radius:999px;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">✓</div>
@@ -1531,7 +1540,7 @@ Only you see this
 </sc-for>
 </div>
 </sc-if>
-<input value="{{ swapNote }}" onInput="{{ onSwapNote }}" maxlength="200" placeholder="Add a note" style="width:100%;height:48px;box-sizing:border-box;margin-bottom:12px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Note" value="{{ swapNote }}" onInput="{{ onSwapNote }}" maxlength="200" placeholder="Add a note" style="width:100%;height:48px;box-sizing:border-box;margin-bottom:12px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <button onClick="{{ sendSwap }}" style="width:100%;height:50px;border:none;border-radius:999px;background:{{ swapBtnBg }};color:{{ swapBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">{{ swapSendLabel }}</button>
 </div>
 </sc-if>
@@ -1541,7 +1550,7 @@ Only you see this
 <div style="flex:none;padding:52px 16px 12px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:12px">
 <button onClick="{{ closeThread }}" aria-label="Back to messages" style="flex:none;border:none;background:none;padding:0;font-size:19px;color:var(--gold-deep);cursor:pointer">←</button>
 <div style="width:36px;height:36px;flex:none;border-radius:999px;overflow:hidden;background:var(--blue-tint);color:var(--navy-fg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px"><sc-if value="{{ threadHasAv }}" hint-placeholder-val="{{ false }}"><img src="{{ threadAv }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{ threadNoAv }}" hint-placeholder-val="{{ true }}"><span>{{ threadInitial }}</span></sc-if></div>
-<div onClick="{{ openThreadProfile }}" style="flex:1;min-width:0;cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ openThreadProfile }}" style="flex:1;min-width:0;cursor:pointer">
 <div style="display:flex;align-items:center;gap:8px"><div style="font-size:15px;font-weight:800">{{ threadName }}</div><sc-if value="{{ threadOfficer }}" hint-placeholder-val="{{ false }}"><span style="flex:none;padding:1px 8px;border-radius:999px;background:var(--navy);color:var(--blue-tint3);font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase">Admin</span></sc-if></div>
 </div>
 <button onClick="{{ openSafety }}" aria-label="Report or block" style="flex:none;width:34px;height:34px;border:none;border-radius:999px;background:var(--surface);color:var(--ink3);font-size:15px;font-weight:800;line-height:1;cursor:pointer">⋯</button>
@@ -1550,7 +1559,7 @@ Only you see this
 <div id="vp-thread-scroll" style="flex:1;min-height:0;overflow-y:auto;padding:16px 16px;display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ threadMsgs }}" as="m" hint-placeholder-count="2">
 <sc-if value="{{ m.showDay }}" hint-placeholder-val="{{ false }}"><div style="align-self:center;font-size:12px;font-weight:700;color:var(--ink4);margin:8px 0 2px">{{ m.day }}</div></sc-if>
-<div onClick="{{ m.tap }}" style="align-self:{{ m.align }};max-width:78%;padding:12px 16px;border-radius:{{ m.radius }};background:{{ m.bg }};color:{{ m.fg }};font-size:14px;line-height:1.4;font-style:{{ m.style }};cursor:{{ m.cursor }};white-space:pre-wrap;overflow-wrap:anywhere">{{ m.text }}</div>
+<div role="{{ m.role }}" tabindex="{{ m.tabIdx }}" onClick="{{ m.tap }}" style="align-self:{{ m.align }};max-width:78%;padding:12px 16px;border-radius:{{ m.radius }};background:{{ m.bg }};color:{{ m.fg }};font-size:14px;line-height:1.4;font-style:{{ m.style }};cursor:{{ m.cursor }};white-space:pre-wrap;overflow-wrap:anywhere">{{ m.text }}</div>
 <sc-if value="{{ m.showTime }}" hint-placeholder-val="{{ false }}"><div style="align-self:{{ m.align }};font-size:11.5px;color:var(--ink5);margin:-4px 8px 0">{{ m.time }}</div></sc-if>
 <sc-if value="{{ m.selected }}" hint-placeholder-val="{{ false }}">
 <div style="align-self:flex-end;display:flex;gap:8px;margin-top:-2px">
@@ -1572,7 +1581,7 @@ Only you see this
 </div>
 
 <sc-if value="{{ safetyOpen }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ closeSafety }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeSafety }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="display:flex;justify-content:center;padding-bottom:16px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
 
@@ -1588,7 +1597,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ safetyReport }}" hint-placeholder-val="{{ false }}">
-<div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1.12;margin-bottom:8px">What happened?</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1.12;margin-bottom:8px">What happened?</div>
 <div style="font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:16px">Pick a reason.</div>
 <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
 <sc-for list="{{ reportReasons }}" as="r" hint-placeholder-count="5">
@@ -1599,7 +1608,7 @@ Only you see this
 </sc-for>
 </div>
 <label style="display:block;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">Anything else (optional)</label>
-<textarea value="{{ reportNote }}" onChange="{{ onReportNote }}" rows="3" placeholder="Add context for the moderator" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:14px;line-height:1.45;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
+<textarea aria-label="Anything else (optional)" value="{{ reportNote }}" onChange="{{ onReportNote }}" rows="3" placeholder="Add context for the moderator" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:14px;line-height:1.45;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
 <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;margin-top:16px;border-radius:16px;background:var(--blue-tint2)">
 <div style="flex:none;width:20px;height:20px;border-radius:999px;background:var(--navy-fg);color:var(--blue-tint3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">i</div>
 <div style="font-size:11.5px;line-height:1.45;color:var(--navy-fg)">Only club moderators see reports. In an emergency, call VUPD at 615-421-1911.</div>
@@ -1609,7 +1618,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ safetyBlock }}" hint-placeholder-val="{{ false }}">
-<div style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1.12;margin-bottom:8px">Block {{ threadName }}?</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:21px;line-height:1.12;margin-bottom:8px">Block {{ threadName }}?</div>
 <div style="font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:8px;text-wrap:pretty">They can't message you or send swaps, and aren't told.</div>
 <div style="font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:16px">Undo in Settings → Blocked collectors.</div>
 <button onClick="{{ confirmBlock }}" style="width:100%;height:50px;border:none;border-radius:999px;background:var(--navy);color:var(--blue-tint3);font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">Block collector</button>
@@ -1623,16 +1632,16 @@ Only you see this
 <sc-if value="{{ subjPickOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 32px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <button onClick="{{ closeSubjPick }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Chat</button>
-<div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">What pin is this about?</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">What pin is this about?</div>
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--ink2)">Shown at the top of the chat.</p>
-<input value="{{ subjQuery }}" onInput="{{ onSubjQuery }}" placeholder="Search pins" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:44px;box-sizing:border-box;padding:0 16px;margin-bottom:12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;outline:none">
+<input aria-label="Search pins" value="{{ subjQuery }}" onInput="{{ onSubjQuery }}" placeholder="Search pins" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:44px;box-sizing:border-box;padding:0 16px;margin-bottom:12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;outline:none">
 <sc-if value="{{ subjCanClear }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearSubj }}" data-g="glassbtn" style="width:100%;height:44px;margin-bottom:16px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">No specific pin</button></sc-if>
 <sc-if value="{{ subjNone }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--ink3);padding:12px 2px">No pins match.</div></sc-if>
 <sc-for list="{{ subjGroups }}" as="g" hint-placeholder-count="2">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:8px 0 12px">{{ g.title }}</div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
 <sc-for list="{{ g.pins }}" as="sp" hint-placeholder-count="4">
-<div onClick="{{ sp.pick }}" style="cursor:pointer;min-width:0">
+<div role="button" tabindex="0" onClick="{{ sp.pick }}" style="cursor:pointer;min-width:0">
 <div style="width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ sp.ring }};box-sizing:border-box"><sc-if value="{{ sp.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ sp.img }}" alt="{{ sp.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div>
 <div style="font-size:11.5px;font-weight:700;line-height:1.2;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ sp.name }}</div>
 </div>
@@ -1645,7 +1654,7 @@ Only you see this
 <sc-if value="{{ settingsOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 40px;box-sizing:border-box;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <button onClick="{{ setBack }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">{{ setBackLabel }}</button>
-<sc-if value="{{ setOnMenu }}" hint-placeholder-val="{{ true }}"><div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.05;margin-bottom:16px">Settings</div></sc-if>
+<sc-if value="{{ setOnMenu }}" hint-placeholder-val="{{ true }}"><div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.05;margin-bottom:16px">Settings</div></sc-if>
 <sc-if value="{{ setOnMenu }}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{ setGroups }}" as="g" hint-placeholder-count="3">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:4px 2px 8px">{{ g.title }}</div>
@@ -1666,7 +1675,7 @@ Only you see this
 <sc-if value="{{ sec_notifs.open }}" hint-placeholder-val="{{ false }}">
 <div style="margin:2px 12px 12px;padding:4px 16px 16px;border-radius:16px;background:var(--bg);animation:vpFade .22s cubic-bezier(.2,.8,.3,1) both">
 <sc-for list="{{ notifPrefList }}" as="p" hint-placeholder-count="5">
-<div onClick="{{ p.toggle }}" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid {{ p.rule }};cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ p.toggle }}" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid {{ p.rule }};cursor:pointer">
 <div style="flex:1;min-width:0">
 <div style="font-size:13.5px;font-weight:700">{{ p.label }}</div>
 <div style="font-size:12px;line-height:1.35;color:var(--ink3);margin-top:1px">{{ p.sub }}</div>
@@ -1681,7 +1690,7 @@ Only you see this
 </sc-if>
 <sc-if value="{{ sec_alerts.open }}" hint-placeholder-val="{{ false }}">
 <div style="margin:2px 12px 12px;padding:4px 16px 8px;border-radius:16px;background:var(--bg)">
-<div onClick="{{ toggleSfx }}" role="switch" aria-checked="{{ sfxOnAttr }}" style="display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer">
+<div tabindex="0" onClick="{{ toggleSfx }}" role="switch" aria-checked="{{ sfxOnAttr }}" style="display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer">
 <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700">Sound effects</div><div style="font-size:12px;line-height:1.35;color:var(--ink3);margin-top:1px">Awards, new notifications, adding pins</div></div>
 <div style="width:46px;height:28px;flex:none;border-radius:999px;background:{{ sfxTrack }};padding:3px;box-sizing:border-box;display:flex;justify-content:{{ sfxAlign }};transition:background-color .18s ease"><div style="width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(28,28,28,.25)"></div></div>
 </div>
@@ -1755,7 +1764,7 @@ Only you see this
 <button onClick="{{ k.pick }}" style="flex:1;height:36px;border-radius:999px;border:1.5px solid {{ k.border }};background:{{ k.bg }};color:{{ k.fg }};font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:700;cursor:pointer">{{ k.label }}</button>
 </sc-for>
 </div>
-<textarea value="{{ helpText }}" onChange="{{ onHelpText }}" rows="3" placeholder="{{ helpPlaceholder }}" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:14px;line-height:1.45;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
+<textarea aria-label="{{ helpPlaceholder }}" value="{{ helpText }}" onChange="{{ onHelpText }}" rows="3" placeholder="{{ helpPlaceholder }}" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:14px;line-height:1.45;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
 <button onClick="{{ sendHelp }}" style="width:100%;height:44px;margin-top:12px;border:none;border-radius:999px;background:{{ helpBtnBg }};color:{{ helpBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">Send to officers</button>
 </div>
 </sc-if>
@@ -1768,7 +1777,8 @@ Only you see this
 <div style="display:flex;gap:12px;font-size:13px;line-height:1.4"><div style="flex:none;width:74px;font-weight:800;color:var(--ink)">Officers</div><div style="flex:1;color:var(--ink2)">Email, reports, help messages</div></div>
 <div style="display:flex;gap:12px;font-size:13px;line-height:1.4"><div style="flex:none;width:74px;font-weight:800;color:var(--ink)">Never</div><div style="flex:1;color:var(--ink2)">Ads or selling your data</div></div>
 </div>
-<button onClick="{{ openPolicy }}" data-g="glassbtn" style="width:100%;height:46px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Privacy policy & community rules</button>
+<button onClick="{{ openPolicy }}" data-g="glassbtn" style="width:100%;height:46px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Privacy policy</button>
+<button onClick="{{ openTerms }}" data-g="glassbtn" style="width:100%;height:46px;margin-top:8px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Terms & community rules</button>
 <div style="font-size:12.5px;color:var(--ink4);text-align:center;margin-top:12px">Vandy Pinboard · Version {{ appVersion }}</div>
 </div>
 </sc-if>
@@ -1781,7 +1791,7 @@ Only you see this
 </sc-if>
 <sc-if value="{{ ccSignedOut }}" hint-placeholder-val="{{ true }}">
 <div style="font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:12px">For club officers. Sign in with a GitHub access key.</div>
-<input type="password" value="{{ ccTokenInput }}" onInput="{{ onCcToken }}" placeholder="Paste GitHub access key" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Paste GitHub access key" type="password" value="{{ ccTokenInput }}" onInput="{{ onCcToken }}" placeholder="Paste GitHub access key" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <div style="min-height:18px;margin:-6px 4px 8px;font-size:12.5px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ ccMsg }}</div>
 <button onClick="{{ ccSignIn }}" style="width:100%;height:46px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:800;cursor:pointer">{{ ccSignInLabel }}</button>
 <a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Pinboard%20officer" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;box-sizing:border-box;margin-top:8px;border-radius:999px;border:1.5px solid var(--line);color:var(--gold-deep);text-decoration:none;font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800">Get a key on GitHub ↗</a>
@@ -1797,13 +1807,13 @@ Only you see this
 <div style="font-size:12.5px;line-height:1.45;color:var(--ink2);margin-bottom:12px">Move your board to a new phone.</div>
 <button onClick="{{ saveBackup }}" data-g="glassbtn" style="width:100%;height:46px;margin-bottom:8px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">{{ backupLabel }}</button>
 <sc-if value="{{ showBackupText }}" hint-placeholder-val="{{ false }}">
-<textarea readonly value="{{ backupCode }}" rows="3" onFocus="{{ selectAll }}" style="width:100%;box-sizing:border-box;padding:12px 16px;margin-bottom:8px;font:inherit;font-size:12px;line-height:1.35;color:var(--ink2);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none;resize:none;word-break:break-all"></textarea>
+<textarea aria-label="Backup code" readonly value="{{ backupCode }}" rows="3" onFocus="{{ selectAll }}" style="width:100%;box-sizing:border-box;padding:12px 16px;margin-bottom:8px;font:inherit;font-size:12px;line-height:1.35;color:var(--ink2);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none;resize:none;word-break:break-all"></textarea>
 </sc-if>
 <sc-if value="{{ restoreClosed }}" hint-placeholder-val="{{ true }}">
 <button onClick="{{ openRestore }}" style="width:100%;height:40px;margin-bottom:12px;border:none;background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer">Restore from a backup code</button>
 </sc-if>
 <sc-if value="{{ restoreOpen }}" hint-placeholder-val="{{ false }}">
-<textarea value="{{ restoreText }}" onInput="{{ onRestoreText }}" rows="3" placeholder="Paste your backup code" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 16px;margin-bottom:8px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none;resize:none"></textarea>
+<textarea aria-label="Backup code" value="{{ restoreText }}" onInput="{{ onRestoreText }}" rows="3" placeholder="Paste your backup code" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 16px;margin-bottom:8px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none;resize:none"></textarea>
 <div style="min-height:18px;margin:0 4px 8px;font-size:12.5px;line-height:1.4;font-weight:600;color:{{ restoreNoteColor }}">{{ restoreNote }}</div>
 <button onClick="{{ doRestore }}" style="width:100%;height:46px;margin-bottom:12px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">{{ restoreLabel }}</button>
 </sc-if>
@@ -1814,9 +1824,9 @@ Only you see this
 </sc-if>
 <sc-if value="{{ cpOpen }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:13px;font-weight:800;margin:8px 0 8px">Change password</div>
-<input type="password" value="{{ cpOld }}" onInput="{{ onCpOld }}" placeholder="Current password" autocomplete="current-password" style="width:100%;box-sizing:border-box;height:46px;padding:0 16px;margin-bottom:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none">
-<input type="password" value="{{ cpNew }}" onInput="{{ onCpNew }}" placeholder="New password (at least 8 characters)" autocomplete="new-password" style="width:100%;box-sizing:border-box;height:46px;padding:0 16px;margin-bottom:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none">
-<input type="password" value="{{ cpNew2 }}" onInput="{{ onCpNew2 }}" placeholder="Type the new password again" autocomplete="new-password" style="width:100%;box-sizing:border-box;height:46px;padding:0 16px;margin-bottom:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none">
+<input aria-label="Current password" type="password" value="{{ cpOld }}" onInput="{{ onCpOld }}" placeholder="Current password" autocomplete="current-password" style="width:100%;box-sizing:border-box;height:46px;padding:0 16px;margin-bottom:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none">
+<input aria-label="New password (at least 8 characters)" type="password" value="{{ cpNew }}" onInput="{{ onCpNew }}" placeholder="New password (at least 8 characters)" autocomplete="new-password" style="width:100%;box-sizing:border-box;height:46px;padding:0 16px;margin-bottom:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none">
+<input aria-label="Type the new password again" type="password" value="{{ cpNew2 }}" onInput="{{ onCpNew2 }}" placeholder="Type the new password again" autocomplete="new-password" style="width:100%;box-sizing:border-box;height:46px;padding:0 16px;margin-bottom:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;outline:none">
 <div style="min-height:18px;margin:0 4px 8px;font-size:12.5px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ cpMsg }}</div>
 <button onClick="{{ saveChangePw }}" style="width:100%;height:46px;margin-bottom:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">{{ cpBtnLabel }}</button>
 <button onClick="{{ closeChangePw }}" style="width:100%;height:40px;margin-bottom:12px;border:none;background:transparent;color:var(--ink3);font-family:'Inter',system-ui,sans-serif;font-size:13.5px;font-weight:700;cursor:pointer">Cancel</button>
@@ -1843,7 +1853,7 @@ Only you see this
 
 <sc-if value="{{ awardSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
-<div onClick="{{ closeAward }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeAward }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div id="vp-award-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both;display:flex;flex-direction:column;align-items:center;text-align:center">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin-bottom:16px"></div>
 <div style="position:relative;width:150px;height:150px;flex:none">
@@ -1883,12 +1893,12 @@ Only you see this
 
 <sc-if value="{{ memberListSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
-<div onClick="{{ closeMemberList }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeMemberList }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">{{ memberListTitle }}</div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px">
-<sc-for list="{{ memberList }}" as="t" hint-placeholder-count="8"><div onClick="{{ t.open }}" style="min-width:0;cursor:pointer"><div style="width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface)"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div><div style="font-size:11.5px;font-weight:700;line-height:1.2;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</div></div></sc-for>
+<sc-for list="{{ memberList }}" as="t" hint-placeholder-count="8"><div role="button" tabindex="0" onClick="{{ t.open }}" style="min-width:0;cursor:pointer"><div style="width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface)"><sc-if value="{{ t.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ t.img }}" alt="{{ t.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if></div><div style="font-size:11.5px;font-weight:700;line-height:1.2;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</div></div></sc-for>
 </div>
 <button onClick="{{ closeMemberList }}" data-g="glassbtn" style="width:100%;height:48px;margin-top:24px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;cursor:pointer">Done</button>
 </div>
@@ -1896,12 +1906,12 @@ Only you see this
 </sc-if>
 <sc-if value="{{ memberAwardsOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
-<div onClick="{{ closeMemberAwards }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeMemberAwards }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:84%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 24px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">{{ memberAwardsTitle }}</div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px">
-<sc-for list="{{ detailAwardAll }}" as="mb" hint-placeholder-count="6"><div onClick="{{ mb.open }}" role="button" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0"><div style="position:relative;width:78px;height:78px;flex:none">
+<sc-for list="{{ detailAwardAll }}" as="mb" hint-placeholder-count="6"><div tabindex="0" onClick="{{ mb.open }}" role="button" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0"><div style="position:relative;width:78px;height:78px;flex:none">
 <sc-if value="{{ mb.hasArt }}" hint-placeholder-val="{{ false }}"><img src="{{ mb.art }}" alt="" style="position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(28,28,28,.25))"></sc-if>
 <sc-if value="{{ mb.noArt }}" hint-placeholder-val="{{ true }}"><svg viewBox="-3 -3 106 106" width="78" height="78" aria-hidden="true" style="display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(28,28,28,.28))">
 <defs><linearGradient id="{{ mb.mid }}-r" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="{{ mb.r1 }}"></stop><stop offset=".45" stop-color="{{ mb.r2 }}"></stop><stop offset="1" stop-color="{{ mb.r3 }}"></stop></linearGradient><linearGradient id="{{ mb.mid }}-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{ mb.c1 }}"></stop><stop offset="1" stop-color="{{ mb.c2 }}"></stop></linearGradient><clipPath id="{{ mb.mid }}-c"><path d="{{ mb.shapeD }}" transform="translate(50 50) scale(.8) translate(-50 -50)"></path></clipPath></defs>
@@ -1921,7 +1931,7 @@ Only you see this
 
 <sc-if value="{{ ddOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:44">
-<div onClick="{{ closeDropDetail }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeDropDetail }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
@@ -1953,7 +1963,7 @@ Only you see this
 
 <sc-if value="{{ nvOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:45">
-<div onClick="{{ closeNotifView }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeNotifView }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-size:12px;font-weight:700;color:var(--ink4);margin-bottom:8px">{{ nvWhen }}</div>
@@ -1969,7 +1979,7 @@ Only you see this
 
 <sc-if value="{{ medalSheetOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:41">
-<div onClick="{{ closeMedals }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeMedals }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:80%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
 <div style="font-family:'Oswald',sans-serif;font-size:25px;line-height:1.1">{{ medalTitle }}</div>
@@ -1984,13 +1994,13 @@ Only you see this
 
 <sc-if value="{{ pointsSheet }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:40">
-<div onClick="{{ closePoints }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closePoints }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div id="vp-points-sheet" data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
-<div style="font-family:'Oswald',sans-serif;font-size:27px;line-height:1.1">How points work</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:27px;line-height:1.1">How points work</div>
 <div style="font-size:13px;color:var(--ink3);margin-top:4px">{{ ptsSub }}</div>
 <div style="display:flex;gap:12px;margin:16px 0 20px">
-<div style="flex:1;background:var(--gold);color:var(--on-gold);border-radius:16px;padding:12px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1">{{ ptsTotal }}</div><div style="font-size:10px;font-weight:800;letter-spacing:.05em;white-space:nowrap;text-transform:uppercase;margin-top:4px;color:rgba(28,28,28,.7)">Your points</div></div>
+<div style="flex:1;background:var(--gold);color:var(--on-gold);border-radius:16px;padding:12px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1">{{ ptsTotal }}</div><div style="font-size:10px;font-weight:800;letter-spacing:.05em;white-space:nowrap;text-transform:uppercase;margin-top:4px;color:rgba(28,28,28,.85)">Your points</div></div>
 <div style="flex:1;background:var(--surface);border-radius:16px;padding:12px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1">{{ ptsPins }}</div><div style="font-size:10px;font-weight:800;letter-spacing:.05em;white-space:nowrap;text-transform:uppercase;margin-top:4px;color:var(--ink3)">from pins</div></div>
 <div style="flex:1;background:var(--blue-tint2);border-radius:16px;padding:12px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1;color:var(--navy-fg)">{{ ptsTrade }}</div><div style="font-size:10px;font-weight:800;letter-spacing:.05em;white-space:nowrap;text-transform:uppercase;margin-top:4px;color:var(--ink3)">from trading</div></div>
 </div>
@@ -2077,7 +2087,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ celebrateOn }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ closeCelebrate }}" style="position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;background:radial-gradient(120% 80% at 50% 40%, rgba(28,28,28,.92), rgba(10,10,10,.97));color:#ffffff;animation:vpVeil .3s ease both">
+<div data-close="1" onClick="{{ closeCelebrate }}" style="position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;background:radial-gradient(120% 80% at 50% 40%, rgba(28,28,28,.92), rgba(10,10,10,.97));color:#ffffff;animation:vpVeil .3s ease both">
 <div style="position:relative;display:flex;align-items:center;justify-content:center;width:300px;height:300px">
 <div aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg, rgba(224,196,138,.16) 0deg 9deg, transparent 9deg 24deg);-webkit-mask:radial-gradient(circle, #000 30%, transparent 70%);mask:radial-gradient(circle, #000 30%, transparent 70%);animation:vpSpin 14s linear infinite"></div>
 <div style="animation:vpPop .7s cubic-bezier(.2,1.4,.4,1) both">
@@ -2113,15 +2123,15 @@ Only you see this
 
 <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:8">
-<div onClick="{{ closeEdit }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
+<div data-close="1" onClick="{{ closeEdit }}" data-g="veil" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;max-height:90%;overflow-y:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="width:42px;height:4.5px;border-radius:999px;background:var(--line);margin:0 auto 16px"></div>
-<div style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">Edit profile</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:24px;line-height:1.1;margin-bottom:16px">Edit profile</div>
 <label style="display:block;font-size:12.5px;font-weight:700;color:var(--ink3);margin-bottom:8px">Display name</label>
-<input value="{{ displayName }}" onInput="{{ onName }}" style="width:100%;height:46px;padding:0 16px;font:inherit;font-size:15px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Display name" value="{{ displayName }}" onInput="{{ onName }}" style="width:100%;height:46px;padding:0 16px;font:inherit;font-size:15px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:18px;padding:4px 8px 0;margin-bottom:8px;font-size:12px;line-height:1.35;font-weight:600;color:{{ nameNoteColor }}">{{ nameNote }}</div>
 <label style="display:block;font-size:12.5px;font-weight:700;color:var(--ink3);margin-bottom:8px">Instagram</label>
-<input value="{{ profInstagram }}" onInput="{{ onInstagram }}" placeholder="@yourhandle" style="width:100%;height:46px;margin-bottom:16px;padding:0 16px;font:inherit;font-size:15px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Instagram" value="{{ profInstagram }}" onInput="{{ onInstagram }}" placeholder="@yourhandle" style="width:100%;height:46px;margin-bottom:16px;padding:0 16px;font:inherit;font-size:15px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <label style="display:block;font-size:12.5px;font-weight:700;color:var(--ink3);margin-bottom:8px">I'm a</label>
 <div style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{ roleOpts }}" as="ro" hint-placeholder-count="5">
@@ -2149,11 +2159,11 @@ Only you see this
 <sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 24px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <button onClick="{{ closePicker }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Profile</button>
-<div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">Pick your favorite pin</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">Pick your favorite pin</div>
 <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--ink2)">Shown as your picture. Choose from pins you own.</p>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
 <sc-for list="{{ pickerTiles }}" as="p" hint-placeholder-count="9">
-<div onClick="{{ p.choose }}" style="cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ p.choose }}" style="cursor:pointer">
 <div style="width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></div>
 <div style="font-size:12px;font-weight:700;line-height:1.25;margin-top:8px">{{ p.name }}</div>
 </div>
@@ -2166,7 +2176,7 @@ Only you see this
 <sc-if value="{{ ccOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:25;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:56px max(20px, calc((100% - 700px) / 2)) 32px;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <button onClick="{{ closeCC }}" data-g="back" style="position:sticky;top:max(8px, env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;border:none;background:var(--bg);border-radius:999px;padding:8px 16px 8px 12px;margin:-4px 0 16px 0;box-shadow:0 1px 3px rgba(28,28,28,.08),0 4px 14px rgba(28,28,28,.08);border:1px solid var(--line2);font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Profile</button>
-<div style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">Control Center</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:26px;line-height:1.05;margin-bottom:8px">Control Center</div>
 <sc-if value="{{ ccOnHome }}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{ ccGroups }}" as="g" hint-placeholder-count="3">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:16px 2px 8px">{{ g.title }}</div>
@@ -2191,11 +2201,11 @@ Only you see this
 <sc-if value="{{ ccOnNews }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">{{ nFormTitle }}</div>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Title</label>
-<input value="{{ nTitle }}" onInput="{{ onNTitle }}" placeholder="General meeting Thursday" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Title" value="{{ nTitle }}" onInput="{{ onNTitle }}" placeholder="General meeting Thursday" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Message</label>
-<textarea value="{{ nBody }}" onInput="{{ onNBody }}" rows="3" placeholder="7 PM in Sarratt 189. New pin reveal!" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none;margin-bottom:16px"></textarea>
+<textarea aria-label="Message" value="{{ nBody }}" onInput="{{ onNBody }}" rows="3" placeholder="7 PM in Sarratt 189. New pin reveal!" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none;margin-bottom:16px"></textarea>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Link <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label>
-<input value="{{ nLink }}" onInput="{{ onNLink }}" placeholder="https://…" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Link" value="{{ nLink }}" onInput="{{ onNLink }}" placeholder="https://…" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
 <sc-if value="{{ nHasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ nImgPreview }}" alt="" style="width:64px;height:64px;flex:none;border-radius:16px;object-fit:cover;background:var(--surface)"></sc-if>
 <label style="display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:13.5px;font-weight:800;cursor:pointer">{{ nImgLabel }}<input type="file" accept="image/*" onChange="{{ onNImg }}" style="display:none"></label>
@@ -2229,20 +2239,20 @@ Only you see this
 <sc-if value="{{ ccOnDrops }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">{{ dFormTitle }}</div>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Pin</label>
-<select value="{{ dPin }}" onChange="{{ onDPin }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<select aria-label="Pin" value="{{ dPin }}" onChange="{{ onDPin }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <sc-for list="{{ ccPinOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
 </select>
 <div>
-<div style="min-width:0"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Date</label><input type="date" value="{{ dDate }}" onInput="{{ onDDate }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
+<div style="min-width:0"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Date</label><input aria-label="Date" type="date" value="{{ dDate }}" onInput="{{ onDDate }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
 </div>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px">
-<div style="min-width:0"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Starts</label><input type="time" value="{{ dStart }}" onInput="{{ onDStart }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
-<div style="min-width:0"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Ends</label><input type="time" value="{{ dEnd }}" onInput="{{ onDEnd }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
+<div style="min-width:0"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Starts</label><input aria-label="Starts" type="time" value="{{ dStart }}" onInput="{{ onDStart }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
+<div style="min-width:0"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Ends</label><input aria-label="Ends" type="time" value="{{ dEnd }}" onInput="{{ onDEnd }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
 </div>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Place</label>
-<input value="{{ dPlace }}" onInput="{{ onDPlace }}" placeholder="Alumni Lawn" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Place" value="{{ dPlace }}" onInput="{{ onDPlace }}" placeholder="Alumni Lawn" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Note (optional)</label>
-<input value="{{ dNote }}" onInput="{{ onDNote }}" placeholder="First 200 people" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Note (optional)" value="{{ dNote }}" onInput="{{ onDNote }}" placeholder="First 200 people" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <button onClick="{{ saveDrop }}" style="width:100%;height:50px;border:none;border-radius:999px;background:{{ ccBtnBg }};color:{{ ccBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">{{ ccSaveLabel }}</button>
 <sc-if value="{{ dEditing }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cancelDropEdit }}" data-g="glassbtn" style="width:100%;height:46px;margin-top:8px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;cursor:pointer">Cancel</button></sc-if>
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 12px">Scheduled</div>
@@ -2274,13 +2284,13 @@ Only you see this
 </div>
 </div>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Pin name</label>
-<input value="{{ pName }}" onInput="{{ onPName }}" placeholder="Spring Fling" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Pin name" value="{{ pName }}" onInput="{{ onPName }}" placeholder="Spring Fling" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Organization <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label>
-<input value="{{ pOrg }}" onInput="{{ onPOrg }}" placeholder="Vanderbilt Campus Dining" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Organization" value="{{ pOrg }}" onInput="{{ onPOrg }}" placeholder="Vanderbilt Campus Dining" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">About the organization <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label>
-<textarea value="{{ pOrgAbout }}" onInput="{{ onPOrgAbout }}" rows="3" placeholder="Who they are and what the pin celebrates." style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:vertical;margin-bottom:16px"></textarea>
+<textarea aria-label="About the organization" value="{{ pOrgAbout }}" onInput="{{ onPOrgAbout }}" rows="3" placeholder="Who they are and what the pin celebrates." style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:vertical;margin-bottom:16px"></textarea>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Their website <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label>
-<input value="{{ pOrgUrl }}" onInput="{{ onPOrgUrl }}" placeholder="https://…" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Their website" value="{{ pOrgUrl }}" onInput="{{ onPOrgUrl }}" placeholder="https://…" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Season</label>
 <div style="display:flex;gap:8px;margin-bottom:16px">
 <sc-for list="{{ pSeasonChips }}" as="c" hint-placeholder-count="4">
@@ -2369,16 +2379,16 @@ Only you see this
 <sc-if value="{{ ccOnSeasons }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:12px">{{ ccSeasonList }}</div>
 <div style="display:flex;gap:8px;align-items:flex-start">
-<div style="flex:1;min-width:0"><input value="{{ newSeason }}" onInput="{{ onNewSeason }}" placeholder="{{ newSeasonHint }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
+<div style="flex:1;min-width:0"><input aria-label="{{ newSeasonHint }}" value="{{ newSeason }}" onInput="{{ onNewSeason }}" placeholder="{{ newSeasonHint }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
 <button onClick="{{ addSeason }}" style="flex:none;height:50px;padding:0 16px;border:none;border-radius:999px;background:{{ ccBtnBg }};color:{{ ccBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">Start season</button>
 </div>
 </sc-if>
 <sc-if value="{{ ccOnAwards }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:0 0 8px">{{ aFormTitle }}</div>
-<label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Award name</label><input value="{{ aName }}" onInput="{{ onAName }}" placeholder="Double Digits" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
-<label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Description <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label><input value="{{ aDesc }}" onInput="{{ onADesc }}" placeholder="{{ aDescHint }}" maxlength="120" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Award name</label><input aria-label="Award name" value="{{ aName }}" onInput="{{ onAName }}" placeholder="Double Digits" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Description <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label><input aria-label="Description" value="{{ aDesc }}" onInput="{{ onADesc }}" placeholder="{{ aDescHint }}" maxlength="120" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Unlocks when a collector…</label>
-<select value="{{ aType }}" onChange="{{ onAType }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<select aria-label="Unlocks when a collector…" value="{{ aType }}" onChange="{{ onAType }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <option value="count">owns a number of official pins</option>
 <option value="percent">owns a percent of official pins</option>
 <option value="secrets">finds a number of secret pins</option>
@@ -2388,11 +2398,11 @@ Only you see this
 <option value="invites">invites friends who join</option>
 <option value="groups">trades with other groups (grad, staff…)</option>
 </select>
-<sc-if value="{{ aNeedsValue }}" hint-placeholder-val="{{ true }}"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">{{ aValueLabel }}</label><input type="number" inputmode="numeric" value="{{ aValue }}" onInput="{{ onAValue }}" placeholder="{{ aValueHint }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></sc-if>
+<sc-if value="{{ aNeedsValue }}" hint-placeholder-val="{{ true }}"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">{{ aValueLabel }}</label><input aria-label="{{ aValueLabel }}" type="number" inputmode="numeric" value="{{ aValue }}" onInput="{{ onAValue }}" placeholder="{{ aValueHint }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></sc-if>
 <sc-if value="{{ aNeedsPins }}" hint-placeholder-val="{{ false }}"><label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Pins · {{ aPinCount }} chosen</label>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px">
 <sc-for list="{{ aPinTiles }}" as="p" hint-placeholder-count="10">
-<div onClick="{{ p.toggle }}" title="{{ p.name }}" style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }};cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ p.toggle }}" title="{{ p.name }}" style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }};cursor:pointer">
 <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
 <sc-if value="{{ p.check }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:2px;bottom:2px;width:17px;height:17px;border-radius:999px;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">✓</div></sc-if>
 </div>
@@ -2492,7 +2502,7 @@ Only you see this
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Collectors · {{ admMemberCount }}</div>
 <button onClick="{{ admExport }}" style="border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;color:var(--gold-deep);cursor:pointer">Export emails (.csv)</button>
 </div>
-<input value="{{ admQuery }}" onInput="{{ onAdmQuery }}" placeholder="Search name, handle or email" autocapitalize="off" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="Search name, handle or email" value="{{ admQuery }}" onInput="{{ onAdmQuery }}" placeholder="Search name, handle or email" autocapitalize="off" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <sc-if value="{{ admLoading }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">Loading…</div></sc-if>
 <sc-if value="{{ admNoMembers }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">No accounts yet.</div></sc-if>
 <div style="display:flex;flex-direction:column;gap:8px">
@@ -2555,7 +2565,7 @@ Only you see this
 <sc-if value="{{ admReplying }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);margin-bottom:16px">
 <div style="font-size:13px;line-height:1.45;color:var(--ink2);margin-bottom:12px">Replying to <strong style="color:var(--ink)">{{ admReplyTo }}</strong>: “{{ admReplyQuote }}”</div>
-<textarea value="{{ admReplyText }}" onInput="{{ onAdmReplyText }}" rows="3" placeholder="Write your reply" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none;margin-bottom:12px"></textarea>
+<textarea aria-label="Write your reply" value="{{ admReplyText }}" onInput="{{ onAdmReplyText }}" rows="3" placeholder="Write your reply" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none;margin-bottom:12px"></textarea>
 <div style="display:flex;gap:8px">
 <button onClick="{{ admCancelReply }}" data-g="glassbtn" style="flex:1;height:44px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Cancel</button>
 <button onClick="{{ admSendReply }}" style="flex:1;height:44px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer">{{ admReplyLabel }}</button>
@@ -2617,7 +2627,7 @@ Only you see this
 <sc-if value="{{ teamIsOwner }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 8px">Add an officer</div>
 <div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">GitHub emails them an invite.</div>
-<input value="{{ teamInvite }}" onInput="{{ onTeamInvite }}" placeholder="GitHub username" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
+<input aria-label="GitHub username" value="{{ teamInvite }}" onInput="{{ onTeamInvite }}" placeholder="GitHub username" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <button onClick="{{ sendInvite }}" style="width:100%;height:50px;border:none;border-radius:999px;background:{{ ccBtnBg }};color:{{ ccBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">{{ inviteLabel }}</button>
 </sc-if>
 </sc-if>
@@ -2668,7 +2678,7 @@ Only you see this
 <sc-if value="{{ cmpNoGive }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 16px;border-radius:16px;border:1.5px dashed var(--line);font-size:13px;font-weight:600;color:var(--ink3);margin-bottom:24px">Nothing they need</div></sc-if>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
 <sc-for list="{{ cmpGive }}" as="p" hint-placeholder-count="4">
-<div onClick="{{ p.open }}" style="cursor:pointer;min-width:0">
+<div role="button" tabindex="0" onClick="{{ p.open }}" style="cursor:pointer;min-width:0">
 <div style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }}">
 <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
 <sc-if value="{{ p.wanted }}" hint-placeholder-val="{{ false }}"><div aria-label="Wanted" style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:999px;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"></path></svg></div></sc-if>
@@ -2684,7 +2694,7 @@ Only you see this
 <sc-if value="{{ cmpNoGet }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 16px;border-radius:16px;border:1.5px dashed var(--line);font-size:13px;font-weight:600;color:var(--ink3);margin-bottom:24px">Nothing you need</div></sc-if>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
 <sc-for list="{{ cmpGet }}" as="p" hint-placeholder-count="4">
-<div onClick="{{ p.open }}" style="cursor:pointer;min-width:0">
+<div role="button" tabindex="0" onClick="{{ p.open }}" style="cursor:pointer;min-width:0">
 <div style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }}">
 <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
 <sc-if value="{{ p.wanted }}" hint-placeholder-val="{{ false }}"><div aria-label="Wanted" style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:999px;background:var(--gold);color:var(--on-gold);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"></path></svg></div></sc-if>
@@ -2712,7 +2722,7 @@ Only you see this
 </sc-if>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
 <sc-for list="{{ tradePickerTiles }}" as="p" hint-placeholder-count="9">
-<div onClick="{{ p.toggle }}" style="cursor:pointer">
+<div role="button" tabindex="0" onClick="{{ p.toggle }}" style="cursor:pointer">
 <div style="position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface);border:2.5px solid {{ p.ring }}">
 <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
 <sc-if value="{{ p.check }}" hint-placeholder-val="{{ false }}">
@@ -2728,32 +2738,33 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ deleteOpen }}" hint-placeholder-val="{{ false }}">
-<div onClick="{{ closeDelete }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both;z-index:20"></div>
+<div data-close="1" onClick="{{ closeDelete }}" style="position:absolute;inset:0;background:rgba(28,28,28,.44);animation:vpVeil .3s ease both;z-index:20"></div>
 <div data-g="sheet" style="position:absolute;left:max(0px, calc((100% - 620px) / 2));right:max(0px, calc((100% - 620px) / 2));bottom:0;z-index:21;background:var(--bg);border-radius:32px 32px 0 0;padding:12px 20px 32px;box-shadow:0 -8px 32px rgba(28,28,28,.24);animation:vpSheet .42s cubic-bezier(.32,.72,0,1) both">
 <div style="display:flex;justify-content:center;padding-bottom:16px"><div style="width:42px;height:4.5px;border-radius:999px;background:var(--line)"></div></div>
-<div style="font-family:'Oswald',sans-serif;font-size:22px;line-height:1.12;margin-bottom:8px">Delete your account?</div>
-<div style="font-size:13.5px;line-height:1.5;color:var(--ink2);margin-bottom:8px;text-wrap:pretty">Permanently deletes your account, board, messages and swap history.</div>
-<div style="font-size:13.5px;line-height:1.5;color:var(--ink2);margin-bottom:16px;text-wrap:pretty">Reports already sent are kept for safety review. This can't be undone.</div>
+<div role="heading" aria-level="2" style="font-family:'Oswald',sans-serif;font-size:22px;line-height:1.12;margin-bottom:8px">Delete your account?</div>
+<div style="font-size:13.5px;line-height:1.5;color:var(--ink2);margin-bottom:8px;text-wrap:pretty">Permanently deletes your account, board and messages. Completed swaps stay without your name.</div>
+<div style="font-size:13.5px;line-height:1.5;color:var(--ink2);margin-bottom:16px;text-wrap:pretty">Reports are kept for up to one year. This can't be undone.</div>
 <label style="display:block;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">Type DELETE to confirm</label>
-<input value="{{ deleteText }}" onInput="{{ onDeleteText }}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:100%;height:50px;padding:0 16px;font:inherit;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Type DELETE to confirm" value="{{ deleteText }}" onInput="{{ onDeleteText }}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:100%;height:50px;padding:0 16px;font:inherit;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <button onClick="{{ confirmDelete }}" style="width:100%;height:50px;margin-top:16px;border:none;border-radius:999px;background:{{ deleteBtnBg }};color:{{ deleteBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">Delete account</button>
 <button onClick="{{ closeDelete }}" style="width:100%;height:44px;margin-top:8px;border:none;border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Cancel</button>
+</div>
+</sc-if>
+
+
+<sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:20px;right:20px;top:{{ toastTop }};bottom:{{ toastBottom }};height:fit-content;z-index:40;pointer-events:none;padding:12px 16px;border-radius:16px;background:var(--panel);color:var(--panel-fg);font-size:13.5px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:12px"><span>{{ toast }}</span><sc-if value="{{ toastCanUndo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ undoToast }}" style="pointer-events:auto;flex:none;height:30px;padding:0 12px;margin:-6px -6px -6px 0;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;cursor:pointer">Undo</button></sc-if></div>
+</sc-if>
+
 </div>
 </sc-if>
 
 <sc-if value="{{ policyOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;animation:vpPanel .38s cubic-bezier(.32,.72,0,1) both">
 <div style="flex:none;padding:56px 20px 8px;border-bottom:1px solid var(--line2)">
-<button onClick="{{ closePolicy }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 12px;font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Profile</button>
+<button onClick="{{ closePolicy }}" style="display:inline-flex;align-items:center;gap:8px;border:none;background:none;padding:0 0 12px;font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--gold-deep);cursor:pointer">← Back</button>
 </div>
-<iframe src="{{ policySrc }}" title="Privacy policy and community rules" style="flex:1;min-height:0;width:100%;border:0;background:var(--bg)"></iframe>
-</div>
-</sc-if>
-
-<sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;left:20px;right:20px;top:{{ toastTop }};bottom:{{ toastBottom }};height:fit-content;z-index:40;pointer-events:none;padding:12px 16px;border-radius:16px;background:var(--panel);color:var(--panel-fg);font-size:13.5px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:12px"><span>{{ toast }}</span><sc-if value="{{ toastCanUndo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ undoToast }}" style="pointer-events:auto;flex:none;height:30px;padding:0 12px;margin:-6px -6px -6px 0;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;cursor:pointer">Undo</button></sc-if></div>
-</sc-if>
-
+<iframe src="{{ policySrc }}" title="{{ policyTitle }}" style="flex:1;min-height:0;width:100%;border:0;background:var(--bg)"></iframe>
 </div>
 </sc-if>
 
@@ -2785,7 +2796,7 @@ Only you see this
 </div>
 <p style="margin:0 0 {{ welcomeGap }};font-size:15px;line-height:1.45;color:var(--ink2)">The Vanderbilt Pin Collectors Club app. Track your pins, climb the leaderboard and trade with other collectors.</p>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Vanderbilt email</label>
-<input type="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="you@vanderbilt.edu" autocomplete="off" style="width:100%;height:54px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Vanderbilt email" type="email" value="{{ email }}" onInput="{{ onEmail }}" placeholder="you@vanderbilt.edu" autocomplete="off" style="width:100%;height:54px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;font-weight:600;color:var(--gold-2)">{{ emailError }}</div>
 <button onClick="{{ sendCode }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ createLabel }}</button>
 <button onClick="{{ openSignIn }}" style="width:100%;height:46px;margin-top:12px;border:none;background:none;font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;color:var(--gold-deep);cursor:pointer">Already have an account? Sign in</button>
@@ -2798,7 +2809,7 @@ Only you see this
 <sc-if value="{{ showCode }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 24px">
 <button onClick="{{ backToEmail }}" style="align-self:flex-start;border:none;background:none;padding:0 0 20px;font-size:15px;font-weight:600;color:var(--gold-deep);cursor:pointer">← Back</button>
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Check your inbox</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Check your inbox</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">We sent a six-digit code to <strong style="color:var(--ink)">{{ email }}</strong></p>
 <div style="display:flex;gap:8px;margin-bottom:16px">
 <sc-for list="{{ codeBoxes }}" as="box" hint-placeholder-count="6">
@@ -2820,14 +2831,14 @@ Only you see this
 <sc-if value="{{ showMigrate }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;overflow-y:auto">
 <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 34px">
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Pinboard is going online</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Pinboard is going online</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">Collectors can now see each other, trade and message. Enter your password once to put <strong style="color:var(--ink)">{{ migrateWho }}</strong>'s board online. Your pins stay exactly as they are.</p>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Password</label>
-<input type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <sc-if value="{{ migrateNeedsHandle }}" hint-placeholder-val="{{ false }}">
 <div style="height:14px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">New handle</label>
-<input value="{{ handle }}" onInput="{{ onHandle }}" placeholder="@yourname" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="New handle" value="{{ handle }}" onInput="{{ onHandle }}" placeholder="@yourname" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 </sc-if>
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ migrateError }}</div>
 <button onClick="{{ doMigrate }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ migrateLabel }}</button>
@@ -2842,21 +2853,21 @@ Only you see this
 <div style="flex:1;min-height:0;overflow-y:auto">
 <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 34px">
 <button onClick="{{ openSignIn }}" style="align-self:flex-start;border:none;background:none;padding:0 0 20px;font-size:15px;font-weight:600;color:var(--gold-deep);cursor:pointer">← Back</button>
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Reset your password</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Reset your password</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">{{ resetIntro }}</p>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Vanderbilt email</label>
-<input type="email" value="{{ siEmail }}" onInput="{{ onSiEmail }}" placeholder="you@vanderbilt.edu" autocomplete="username" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Vanderbilt email" type="email" value="{{ siEmail }}" onInput="{{ onSiEmail }}" placeholder="you@vanderbilt.edu" autocomplete="username" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="height:14px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Reset code</label>
-<input value="{{ resetCode }}" onInput="{{ onResetCode }}" placeholder="{{ resetCodeHint }}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Reset code" value="{{ resetCode }}" onInput="{{ onResetCode }}" placeholder="{{ resetCodeHint }}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <sc-if value="{{ resetCanEmail }}" hint-placeholder-val="{{ false }}"><button onClick="{{ emailResetCode }}" data-g="glassbtn" style="align-self:flex-start;height:36px;margin:8px 0 0;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:13px;font-weight:800;cursor:pointer">{{ resetEmailLabel }}</button></sc-if>
 <sc-if value="{{ resetSent }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;line-height:1.45;color:var(--ink3);margin-top:8px">Not there? Check your Vanderbilt email quarantine.</div></sc-if>
 <div style="height:14px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">New password</label>
-<input type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="At least 8 characters" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="New password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="At least 8 characters" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="height:14px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Confirm new password</label>
-<input type="password" value="{{ pw2 }}" onInput="{{ onPw2 }}" placeholder="Type it again" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Confirm new password" type="password" value="{{ pw2 }}" onInput="{{ onPw2 }}" placeholder="Type it again" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ resetError }}</div>
 <button onClick="{{ doReset }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ resetLabel }}</button>
 <div style="flex:1"></div>
@@ -2868,13 +2879,13 @@ Only you see this
 <div style="flex:1;min-height:0;overflow-y:auto">
 <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 34px">
 <button onClick="{{ backToEmail }}" style="align-self:flex-start;border:none;background:none;padding:0 0 20px;font-size:15px;font-weight:600;color:var(--gold-deep);cursor:pointer">← Back</button>
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Sign in</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Sign in</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">Welcome back.</p>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Vanderbilt email</label>
-<input type="email" value="{{ siEmail }}" onInput="{{ onSiEmail }}" placeholder="you@vanderbilt.edu" autocomplete="username" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Vanderbilt email" type="email" value="{{ siEmail }}" onInput="{{ onSiEmail }}" placeholder="you@vanderbilt.edu" autocomplete="username" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="height:14px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Password</label>
-<input type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2)">{{ signInError }}</div>
 <button onClick="{{ doSignIn }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ signInLabel }}</button>
 <sc-if value="{{ signInOffersRestore }}" hint-placeholder-val="{{ false }}">
@@ -2892,13 +2903,13 @@ Only you see this
 <div style="flex:1;min-height:0;overflow-y:auto">
 <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 34px">
 <button onClick="{{ openSignIn }}" style="align-self:flex-start;border:none;background:none;padding:0 0 20px;font-size:15px;font-weight:600;color:var(--gold-deep);cursor:pointer">← Back</button>
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Move your board here</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Move your board here</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">Paste your backup code, then choose a password.</p>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Vanderbilt email</label>
-<input type="email" value="{{ siEmail }}" onInput="{{ onSiEmail }}" placeholder="you@vanderbilt.edu" autocomplete="username" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Vanderbilt email" type="email" value="{{ siEmail }}" onInput="{{ onSiEmail }}" placeholder="you@vanderbilt.edu" autocomplete="username" autocapitalize="off" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="height:14px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Backup code</label>
-<textarea value="{{ restoreText }}" onInput="{{ onRestoreText }}" rows="4" placeholder="Paste your backup code" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
+<textarea aria-label="Backup code" value="{{ restoreText }}" onInput="{{ onRestoreText }}" rows="4" placeholder="Paste your backup code" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;outline:none;resize:none"></textarea>
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:{{ restoreNoteColor }}">{{ siRestoreNote }}</div>
 <button onClick="{{ continueSignInRestore }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">Continue</button>
 <div style="flex:1"></div>
@@ -2909,10 +2920,10 @@ Only you see this
 <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 34px">
 <button onClick="{{ backToEmail }}" style="align-self:flex-start;border:none;background:none;padding:0 0 20px;font-size:15px;font-weight:600;color:var(--gold-deep);cursor:pointer">← Back</button>
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Welcome back</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Welcome back</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">Enter the password for <strong style="color:var(--ink)">{{ email }}</strong></p>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Password</label>
-<input type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="Your password" autocomplete="current-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:22px;padding:8px 4px 0;font-size:13px;font-weight:600;color:var(--gold-2)">{{ loginError }}</div>
 <button onClick="{{ doLogin }}" style="width:100%;height:54px;margin-top:8px;border:none;border-radius:999px;background:var(--gold);color:var(--on-gold);font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">Sign in</button>
 <div style="flex:1"></div>
@@ -2924,7 +2935,7 @@ Only you see this
 <div style="flex:1;min-height:0;overflow-y:auto">
 <div style="min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:74px max(24px, calc((100% - 460px) / 2)) 34px">
 <button onClick="{{ backToEmail }}" style="align-self:flex-start;border:none;background:none;padding:0 0 20px;font-size:15px;font-weight:600;color:var(--gold-deep);cursor:pointer">← Back</button>
-<div style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Set up your board</div>
+<div role="heading" aria-level="1" style="font-family:'Oswald',sans-serif;font-size:30px;line-height:1.08;margin-bottom:12px">Set up your board</div>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.5;color:var(--ink2)">Creating an account for <strong style="color:var(--ink)">{{ email }}</strong>.</p>
 <sc-if value="{{ restoringBoard }}" hint-placeholder-val="{{ false }}">
 <div style="margin:-12px 0 20px;padding:12px 16px;border-radius:16px;background:var(--gold-tint3);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink2)">Restoring <strong style="color:var(--ink)">{{ restoringSummary }}</strong> from your backup. Choose a password to finish.</div>
@@ -2933,20 +2944,20 @@ Only you see this
 <div style="margin:-12px 0 20px;padding:12px 16px;border-radius:16px;background:var(--gold-tint3);border:1px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--ink2)">This phone has a board saved for <strong style="color:var(--ink)">{{ savedEmail }}</strong>. Creating a new account here replaces it.</div>
 </sc-if>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Display name</label>
-<input value="{{ displayName }}" onInput="{{ onName }}" placeholder="Jordan M." style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Display name" value="{{ displayName }}" onInput="{{ onName }}" placeholder="Jordan M." style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:19px;padding:8px 8px 0;margin-bottom:12px;font-size:12.5px;line-height:1.35;font-weight:600;color:{{ nameNoteColor }}">{{ nameNote }}</div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Handle</label>
-<input value="{{ handle }}" onInput="{{ onHandle }}" placeholder="@jordanm" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Handle" value="{{ handle }}" onInput="{{ onHandle }}" placeholder="@jordanm" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="min-height:19px;padding:8px 8px 0;margin-bottom:12px;font-size:12.5px;line-height:1.35;font-weight:600;color:{{ handleNoteColor }}">{{ handleNote }}</div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Password</label>
-<input type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="At least 8 characters" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Password" type="password" value="{{ pw }}" onInput="{{ onPw }}" placeholder="At least 8 characters" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <div style="height:11px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Confirm password</label>
-<input type="password" value="{{ pw2 }}" onInput="{{ onPw2 }}" placeholder="Type it again" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Confirm password" type="password" value="{{ pw2 }}" onInput="{{ onPw2 }}" placeholder="Type it again" autocomplete="new-password" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 <sc-if value="{{ askRef }}" hint-placeholder-val="{{ false }}">
 <div style="height:11px"></div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Invited by <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink4)">(optional)</span></label>
-<input value="{{ refHandle }}" onInput="{{ onRefHandle }}" placeholder="@friend" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
+<input aria-label="Invited by" value="{{ refHandle }}" onInput="{{ onRefHandle }}" placeholder="@friend" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;height:52px;padding:0 16px;font:inherit;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none">
 </sc-if>
 <div style="min-height:19px;padding:8px 8px 0;margin-bottom:12px;font-size:12.5px;line-height:1.35;font-weight:600;color:{{ pwNoteColor }}">{{ pwNote }}</div>
 <label style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">I'm a</label>
@@ -2962,6 +2973,10 @@ Only you see this
 </sc-if>
 <div style="height:0px"></div>
 <div style="flex:1;min-height:24px"></div>
+<div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px">
+<input type="checkbox" id="vp-agree" checked="{{ agreed }}" onChange="{{ toggleAgree }}" aria-label="I agree to the terms and the privacy policy" style="flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold-deep);cursor:pointer">
+<div style="font-size:14px;line-height:24px;color:var(--ink2)"><label for="vp-agree">I agree to the</label> <button onClick="{{ openTerms }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:var(--gold-deep);text-decoration:underline;cursor:pointer">terms</button> and <button onClick="{{ openPolicy }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:var(--gold-deep);text-decoration:underline;cursor:pointer">privacy policy</button></div>
+</div>
 <button onClick="{{ finishSetup }}" style="width:100%;height:54px;border:none;border-radius:999px;background:{{ setupBtnBg }};color:{{ setupBtnFg }};font-family:'Oswald',sans-serif;font-size:17px;cursor:pointer" style-active="transform:scale(.98)">{{ setupBtnLabel }}</button>
 <div style="min-height:18px;padding:8px 4px 0;font-size:13px;line-height:1.4;font-weight:600;color:var(--gold-2);text-align:center">{{ setupError }}</div>
 </div>
@@ -3800,7 +3815,8 @@ class Component extends DCLogic {
       nameNote: nameChk.msg, nameNoteColor: toneColor(nameChk.tone),
       handleNote: handleChk.msg, handleNoteColor: toneColor(handleChk.tone),
       nameTaken: !nameChk.ok && !!(s.displayName || "").trim(),
-      setupBtnBg: nameChk.ok && handleChk.ok && pwChk.ok ? "var(--gold)" : "var(--surface)",
+      agreed: !!s.agreed, toggleAgree: () => this.setState({ agreed: !s.agreed, setupError: "" }),
+      setupBtnBg: nameChk.ok && handleChk.ok && pwChk.ok && s.agreed ? "var(--gold)" : "var(--surface)",
       setupBtnFg: nameChk.ok && handleChk.ok && pwChk.ok ? "var(--on-gold)" : "var(--ink4)",
       saveBtnBg: nameChk.ok ? "var(--gold)" : "var(--surface)",
       saveBtnFg: nameChk.ok ? "var(--on-gold)" : "var(--ink4)",
@@ -3930,6 +3946,7 @@ class Component extends DCLogic {
       finishSetup: () => {
         if (s.authBusy) return;
         if (!nameChk.ok || !handleChk.ok || !pwChk.ok) return;
+        if (!s.agreed) return this.setState({ setupError: "Check the box to agree first." });
         const email = s.email.trim().toLowerCase();
         const fresh = !!(s.acctEmail && s.acctEmail !== email);
         const salt = newSalt();
@@ -4294,6 +4311,7 @@ class Component extends DCLogic {
           showDay: !!m.at && (!prev || dayOf(prev.at) !== dayOf(m.at)), day: m.at ? dayLabel(m.at) : "",
           showTime: !!m.at && (!next || next.me !== m.me || (next.at - m.at) > 10 * 60e3), time: m.at ? new Date(m.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "",
           cursor: net && m.me && !m.deleted ? "pointer" : "default",
+          role: net && m.me && !m.deleted ? "button" : undefined, tabIdx: net && m.me && !m.deleted ? 0 : undefined,
           tap: () => { if (net && m.me && !m.deleted && m.id) this.setState({ msgSel: s.msgSel === m.id ? null : m.id }); },
           selected: sel, cancel: () => this.setState({ msgSel: null }),
           remove: () => apiCall("DELETE", "/messages/" + m.id).then(r => {
@@ -4519,7 +4537,7 @@ class Component extends DCLogic {
     return {
       gid: "g-" + String(a.id).replace(/[^a-z0-9]/gi, ""), shapeD: L.shape,
       r1: M[0], r2: M[1], r3: M[2],
-      c1: on ? L.f1 : "#F5F3EF", c2: on ? L.f2 : "#E4E4E4", inkColor: on ? L.ink : "#8A8A8A",
+      c1: on ? L.f1 : "#F5F3EF", c2: on ? L.f2 : "#E4E4E4", inkColor: on ? L.ink : "#666666",
       shine: on ? ".22" : ".5", edge: on ? ".35" : ".7", drop: on ? "drop-shadow(0 5px 9px rgba(28,28,28,.22))" : "none",
       ringColor: L.ring, ringBg: "#E4E4E4", ringDash: (C * frac).toFixed(1) + " " + C.toFixed(1), ringOp: !on && frac > 0 ? "1" : "0", ringBgOp: on ? "0" : ".9",
       isText, notText: !isText, label: a.type === "percent" ? a.value + "%" : a.type === "finish" ? a.mark : a.type === "season" ? (/^(Fall|Spring) /.test(String(a.season || "")) ? String(a.season).charAt(0) + "’" : "’") + String(a.season || "").slice(-2) : String(a.value || a.mark), iconD,
@@ -7335,9 +7353,10 @@ class Component extends DCLogic {
         }));
       },
       policyOpen: !!s.policyOpen,
-      openPolicy: () => this.setState({ policyOpen: true }),
+      openPolicy: () => this.setState({ policyOpen: "privacy" }),
+      openTerms: () => this.setState({ policyOpen: "terms" }), policyTitle: s.policyOpen === "terms" ? "Terms and community rules" : "Privacy policy",
       closePolicy: () => this.setState({ policyOpen: false }),
-      policySrc: "privacy.html?embed=1&theme=" + (s.themePref || "system")
+      policySrc: (s.policyOpen === "terms" ? "terms" : "privacy") + ".html?embed=1&theme=" + (s.themePref || "system")
     };
   }
 

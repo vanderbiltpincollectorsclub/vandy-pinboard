@@ -1,6 +1,6 @@
 # Vandy Pinboard: Officer Handbook
 
-This is for whoever runs the Vanderbilt Pin Collecting Club's app. You don't need to know how to code. Everything here is free.
+This is for whoever runs the Vanderbilt Pin Collectors Club's app. You don't need to know how to code. Everything here is free.
 
 ---
 

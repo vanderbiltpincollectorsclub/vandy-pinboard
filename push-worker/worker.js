@@ -168,7 +168,7 @@ async function nightlyBackup(env, force) {
   if (!force && (ct.getHours() < 3 || (await env.PUSH.get("backup:last")) === day)) return null;
   const stub = env.CLUB.get(env.CLUB.idFromName("club"));
   const dump = await (await stub.fetch("https://club/internal/backup")).text();
-  await env.PUSH.put("backup:" + day, dump, { expirationTtl: 31 * 86400 });
+  await env.PUSH.put("backup:" + day, dump, { expirationTtl: 30 * 86400 });
   await env.PUSH.put("backup:last", day);
   return { day, bytes: dump.length };
 }
@@ -319,10 +319,11 @@ export class Club {
   run(query, ...args) { this.sql.exec(query, ...args); }
   now() { const t = Date.now(); this._last = Math.max(t, (this._last || 0) + 1); return this._last; }
 
+  // match and weekly nudges look back up to 7 days, so those are kept longer
+  dropOldHits() { this.run("DELETE FROM hits WHERE t < ? AND (t < ? OR (k NOT LIKE 'match:%' AND k NOT LIKE 'weekly:%'))", Date.now() - 24 * HOUR, Date.now() - 8 * 24 * HOUR); }
   limit(key, max, windowMs) {
     const since = Date.now() - windowMs;
-    // match and weekly nudges look back up to 7 days, so those are kept longer
-    this.run("DELETE FROM hits WHERE t < ? AND (t < ? OR (k NOT LIKE 'match:%' AND k NOT LIKE 'weekly:%'))", Date.now() - 24 * HOUR, Date.now() - 8 * 24 * HOUR);
+    this.dropOldHits();
     const n = this.row("SELECT COUNT(*) AS n FROM hits WHERE k = ? AND t > ?", key, since).n;
     if (n >= max) fail(429, "Too many tries. Wait a few minutes and try again.");
     this.run("INSERT INTO hits (k, t) VALUES (?, ?)", key, Date.now());
@@ -634,15 +635,36 @@ export class Club {
     }));
   }
   blockedEither(a, b) { return !!this.row("SELECT 1 AS x FROM blocks WHERE (uid = ? AND bid = ?) OR (uid = ? AND bid = ?)", a, b, b, a); }
-  removeUser(uid) {
-    const t = this.now();
-    this.run(`UPDATE users SET deleted = 1, email = ?, pw = '', name = NULL, handle = NULL, instagram = NULL, fav = NULL, owned = '[]', wants = '[]', extras = '[]', counts = '{}', history = '[]', updated = ? WHERE id = ?`, "deleted:" + uid, t, uid);
-    this.run("DELETE FROM sessions WHERE uid = ?", uid);
-    this.run("DELETE FROM messages WHERE from_id = ? OR to_id = ?", uid, uid);
+  // Deleting an account erases everything personal. What stays, with no name on it: completed swaps (so the other
+  // person keeps their points), the class group (their awards count it), and the member number (never given out twice).
+  async removeUser(uid) {
+    const t = this.now(), u = this.row("SELECT email FROM users WHERE id = ? AND deleted = 0", uid);
+    if (u) ["codes", "skipcode"].forEach(n => this.run("DELETE FROM " + n + " WHERE email = ?", u.email));
+    this.run("UPDATE users SET deleted = 1, email = ?, updated = ? WHERE id = ?", "deleted:" + uid, t, uid);
     this.run("UPDATE swaps SET status = 'cancelled', updated = ? WHERE (from_id = ? OR to_id = ?) AND status IN ('pending','accepted')", t, uid, uid);
+    const subs = this.rows("SELECT sub FROM pushlinks WHERE uid = ?", uid);
+    this.scrubUser(uid);
+    this._tc = null; this._as = null;
+    for (const s of subs) { try { await this.env.PUSH.delete("sub:" + s.sub); } catch (e) {} }  // no more alerts to that phone
+  }
+  scrubUser(uid) {
+    this.run(`UPDATE users SET pw = '', salt = '', name = NULL, handle = NULL, instagram = NULL, fav = NULL, owned = '[]', wants = '[]', extras = '[]', counts = '{}', history = '[]',
+      hidden = NULL, award_at = NULL, ref = NULL, seen = NULL, created = NULL, verified = 0, officer = 0 WHERE id = ? AND deleted = 1`, uid);
+    ["sessions", "board_history", "chdone", "season_final", "pushlinks", "resets"].forEach(n => this.run("DELETE FROM " + n + " WHERE uid = ?", uid));
+    this.run("DELETE FROM messages WHERE from_id = ? OR to_id = ?", uid, uid);
+    this.run("DELETE FROM topics WHERE a = ? OR b = ?", uid, uid);
     this.run("DELETE FROM blocks WHERE uid = ? OR bid = ?", uid, uid);
-    this.run("DELETE FROM pushlinks WHERE uid = ?", uid);
+    this.run("DELETE FROM mutes WHERE uid = ? OR mid = ?", uid, uid);
     this.run("DELETE FROM help WHERE by_id = ?", uid);
+    this.run("UPDATE swaps SET note = '' WHERE from_id = ? OR to_id = ?", uid, uid);
+    this.run("UPDATE wishes SET giver = '' WHERE giver = ?", uid); this.run("UPDATE wishes SET taker = '' WHERE taker = ?", uid);
+  }
+  // Runs before each nightly backup: reports go after a year, and accounts deleted before this rule existed get fully erased.
+  purge() {
+    this.run("DELETE FROM reports WHERE created < ?", Date.now() - 365 * 24 * HOUR);
+    this.run("DELETE FROM codes WHERE expires < ?", Date.now() - 24 * HOUR);
+    this.dropOldHits();
+    this.rows("SELECT id FROM users WHERE deleted = 1").forEach(u => this.scrubUser(u.id));
   }
 
   async fetch(req) {
@@ -651,7 +673,7 @@ export class Club {
       // Only the scheduled tick can reach this: public requests are forwarded here only under /api/.
       if (url.pathname === "/internal/weekly") return json(await this.weeklyDigest());
       if (url.pathname === "/internal/season") return json(await this.freezeSeasons());
-      if (url.pathname === "/internal/backup") return json(this.backupDump());
+      if (url.pathname === "/internal/backup") { this.purge(); return json(this.backupDump()); }
       const path = url.pathname.replace(/^\/api/, "");
       const m = req.method;
       const body = ["POST", "PUT", "DELETE"].includes(m) ? await req.json().catch(() => ({})) : {};
@@ -776,7 +798,7 @@ export class Club {
         if (u.ref) await this.checkChallenges(u.ref);  // their first pin may finish their inviter's Bring a Buddy
         return json({ user: this.privateUser(this.row("SELECT * FROM users WHERE id = ?", u.id)) });
       }
-      if (path === "/me" && m === "DELETE") { const u = await this.auth(req); this.removeUser(u.id); return json({ ok: true }); }
+      if (path === "/me" && m === "DELETE") { const u = await this.auth(req); await this.removeUser(u.id); return json({ ok: true }); }
 
       // ---------- members ----------
       if (path === "/members" && m === "GET") {
@@ -1002,7 +1024,7 @@ export class Club {
           this.run("INSERT OR REPLACE INTO skipcode (email, added) VALUES (?, ?)", email, this.now());
           return json({ ok: true, email });
         }
-        if ((mm = /^\/admin\/members\/([\w-]+)$/.exec(path)) && m === "DELETE") { this.removeUser(mm[1]); return json({ ok: true }); }
+        if ((mm = /^\/admin\/members\/([\w-]+)$/.exec(path)) && m === "DELETE") { await this.removeUser(mm[1]); return json({ ok: true }); }
         if ((mm = /^\/admin\/members\/([\w-]+)\/verify$/.exec(path)) && m === "POST") {
           const u = this.row("SELECT id FROM users WHERE id = ? AND deleted = 0", mm[1]); if (!u) fail(404, "Member not found.");
           this.run("UPDATE users SET verified = 1, updated = ? WHERE id = ?", this.now(), u.id);  // for codes stuck in a spam filter

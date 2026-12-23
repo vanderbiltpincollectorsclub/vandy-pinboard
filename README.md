@@ -1,6 +1,6 @@
 # Vandy Pinboard
 
-The Vanderbilt Pin Collecting Club app, as a web app you can add to your iPhone Home Screen.
+The Vanderbilt Pin Collectors Club app, as a web app you can add to your iPhone Home Screen.
 
 **Open it:** https://vanderbiltpincollectorsclub.github.io/vandy-pinboard/
 On iPhone: open the link in Safari → Share → **Add to Home Screen**, then open **Pinboard** from the Home Screen.
