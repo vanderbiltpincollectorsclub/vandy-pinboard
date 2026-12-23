@@ -2271,7 +2271,6 @@ Only you see this
 </div>
 <div style="flex:1;min-width:0">
 <label style="display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-size:13.5px;font-weight:800;cursor:pointer">{{ pImgLabel }}<input type="file" accept="image/*" onChange="{{ onPImg }}" style="display:none"></label>
-<div style="font-size:12.5px;line-height:1.4;color:var(--ink4);margin-top:8px">Square photos work best.</div>
 </div>
 </div>
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">Pin name</label>
@@ -2290,7 +2289,6 @@ Only you see this
 </div>
 <sc-if value="{{ pShowRarity }}" hint-placeholder-val="{{ true }}">
 <label style="display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px">{{ pRarityTitle }}</label>
-<div style="font-size:12px;line-height:1.4;color:var(--ink3);margin:-4px 0 12px">{{ pRarityHelp }}</div>
 <div style="display:flex;gap:8px;margin-bottom:16px">
 <sc-for list="{{ pRarityChips }}" as="c" hint-placeholder-count="4">
 <button onClick="{{ c.pick }}" style="flex:1;min-width:0;height:40px;padding:0 4px;white-space:nowrap;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:700;cursor:pointer">{{ c.label }}</button>
@@ -2347,12 +2345,13 @@ Only you see this
 <sc-for list="{{ ccChPins }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for>
 </select>
 </sc-if>
+<div style="font-size:12.5px;color:var(--ink3);margin:0 4px 12px">{{ chLibLine }}</div>
 <button onClick="{{ addChallenge }}" style="width:100%;height:48px;border:none;border-radius:999px;background:{{ ccBtnBg }};color:{{ ccBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:24px">Turn on challenge</button>
 </sc-if>
-<sc-if value="{{ ccChFull }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:var(--ink3);margin:0 4px 24px">Two at a time. End one to add another.</div></sc-if>
+<sc-if value="{{ ccChFull }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:var(--ink3);margin:0 4px 24px">Two running, the most at once.</div></sc-if>
 </sc-if>
 <sc-if value="{{ ccOnRanks }}" hint-placeholder-val="{{ false }}">
-<div data-g="card" style="padding:16px 16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:16px">Season points each rank takes. Everyone starts at Bronze and ranks reset each season. Season points come from this season's pins, trades and gifts, and challenges.</div>
+<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:0 2px 8px">Each season</div>
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:8px 16px;margin-bottom:16px">
 <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)"><span style="flex:1"><span style="display:inline-block;padding:3px 12px;border-radius:999px;background:linear-gradient(116deg,#a86b38 0%,#e7b588 38%,#b9773f 55%,#8c5a2b 100%);color:#ffffff;font-size:12px;font-weight:800">Bronze</span></span><span style="font-size:13.5px;font-weight:700;color:var(--ink3)">Start</span></div>
 <sc-for list="{{ ccRankRows }}" as="rr" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2)"><span style="flex:1"><span style="display:inline-block;padding:3px 12px;border-radius:999px;background:{{ rr.bg }};color:{{ rr.fg }};font-size:12px;font-weight:800">{{ rr.rank }}</span></span><input type="number" inputmode="numeric" min="1" value="{{ rr.val }}" onInput="{{ rr.onVal }}" aria-label="{{ rr.rank }} points" style="width:84px;height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;text-align:right;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none"><span style="font-size:13px;color:var(--ink3)">pts</span></div></sc-for>
@@ -2360,7 +2359,6 @@ Only you see this
 <button onClick="{{ saveRanks }}" style="width:100%;height:50px;border:none;border-radius:999px;background:{{ ccBtnBg }};color:{{ ccBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">Save rank goals</button>
 <button onClick="{{ resetRanks }}" data-g="glassbtn" style="width:100%;height:46px;margin-top:8px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Use the suggested goals</button>
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 2px 12px">All time</div>
-<div data-g="card" style="padding:16px 16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:16px">All-time points each rank takes, for the All time leaderboard. They never reset.</div>
 <div data-g="card" style="background:var(--card);border-radius:24px;padding:8px 16px;margin-bottom:16px">
 <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)"><span style="flex:1"><span style="display:inline-block;padding:3px 12px;border-radius:999px;background:linear-gradient(116deg,#a86b38 0%,#e7b588 38%,#b9773f 55%,#8c5a2b 100%);color:#ffffff;font-size:12px;font-weight:800">Bronze</span></span><span style="font-size:13.5px;font-weight:700;color:var(--ink3)">Start</span></div>
 <sc-for list="{{ ccRankRowsAll }}" as="rr" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2)"><span style="flex:1"><span style="display:inline-block;padding:3px 12px;border-radius:999px;background:{{ rr.bg }};color:{{ rr.fg }};font-size:12px;font-weight:800">{{ rr.rank }}</span></span><input type="number" inputmode="numeric" min="1" value="{{ rr.val }}" onInput="{{ rr.onVal }}" aria-label="{{ rr.rank }} points" style="width:84px;height:40px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;text-align:right;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;outline:none"><span style="font-size:13px;color:var(--ink3)">pts</span></div></sc-for>
@@ -2369,7 +2367,6 @@ Only you see this
 <button onClick="{{ resetRanksAll }}" data-g="glassbtn" style="width:100%;height:46px;margin-top:8px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer">Use the suggested goals</button>
 </sc-if>
 <sc-if value="{{ ccOnSeasons }}" hint-placeholder-val="{{ false }}">
-<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">Seasons</div>
 <div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:12px">{{ ccSeasonList }}</div>
 <div style="display:flex;gap:8px;align-items:flex-start">
 <div style="flex:1;min-width:0"><input value="{{ newSeason }}" onInput="{{ onNewSeason }}" placeholder="{{ newSeasonHint }}" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px"></div>
@@ -2495,7 +2492,6 @@ Only you see this
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)">Collectors · {{ admMemberCount }}</div>
 <button onClick="{{ admExport }}" style="border:none;background:none;padding:0;font-family:'Inter',system-ui,sans-serif;font-size:12.5px;font-weight:800;color:var(--gold-deep);cursor:pointer">Export emails (.csv)</button>
 </div>
-<div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">Everyone with an account. Emails are for club business only. <strong style="color:var(--ink2)">Reset code</strong> gives a member who forgot their password a code to set a new one (Sign in → Forgot your password?).</div>
 <input value="{{ admQuery }}" onInput="{{ onAdmQuery }}" placeholder="Search name, handle or email" autocapitalize="off" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <sc-if value="{{ admLoading }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">Loading…</div></sc-if>
 <sc-if value="{{ admNoMembers }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">No accounts yet.</div></sc-if>
@@ -2519,7 +2515,7 @@ Only you see this
 <sc-if value="{{ r.histOpen }}" hint-placeholder-val="{{ false }}">
 <div style="margin-top:12px;padding:12px 12px;border-radius:16px;background:var(--surface)">
 <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">{{ r.histNow }}</div>
-<sc-if value="{{ r.histEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:var(--ink3)">No earlier versions saved yet. One is kept automatically before the board changes.</div></sc-if>
+<sc-if value="{{ r.histEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:var(--ink3)">No earlier versions yet.</div></sc-if>
 <sc-for list="{{ r.histRows }}" as="hv" hint-placeholder-count="3">
 <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line2)">
 <div style="flex:1;min-width:0;font-size:12.5px;line-height:1.35"><strong>{{ hv.when }}</strong><br><span style="color:var(--ink3)">{{ hv.what }}</span></div>
@@ -2534,8 +2530,6 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ ccOnReports }}" hint-placeholder-val="{{ false }}">
-<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">Reports</div>
-<div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">From reported conversations. The person reported is never told who filed it.</div>
 <sc-if value="{{ admLoading }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">Loading…</div></sc-if>
 <sc-if value="{{ admNoReports }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">Nothing here.</div></sc-if>
 <div style="display:flex;flex-direction:column;gap:8px">
@@ -2558,8 +2552,6 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ ccOnHelp }}" hint-placeholder-val="{{ false }}">
-<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">Help inbox</div>
-<div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">Questions, suggestions and problems sent from Profile → Settings. Replies arrive in the member's notifications.</div>
 <sc-if value="{{ admReplying }}" hint-placeholder-val="{{ false }}">
 <div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);margin-bottom:16px">
 <div style="font-size:13px;line-height:1.45;color:var(--ink2);margin-bottom:12px">Replying to <strong style="color:var(--ink)">{{ admReplyTo }}</strong>: “{{ admReplyQuote }}”</div>
@@ -2592,8 +2584,7 @@ Only you see this
 </sc-if>
 
 <sc-if value="{{ ccOnTeam }}" hint-placeholder-val="{{ false }}">
-<div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px">Officers</div>
-<div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">Officers can open this Control Center. {{ teamNote }}</div>
+<sc-if value="{{ teamNotOwner }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">Only the owner can add or remove officers.</div></sc-if>
 <sc-if value="{{ teamLoading }}" hint-placeholder-val="{{ false }}"><div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2)">Loading officers…</div></sc-if>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{ teamRows }}" as="r" hint-placeholder-count="3">
@@ -2625,14 +2616,13 @@ Only you see this
 </sc-if>
 <sc-if value="{{ teamIsOwner }}" hint-placeholder-val="{{ false }}">
 <div style="font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 8px">Add an officer</div>
-<div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">Enter their GitHub username. GitHub emails them an invite; once they accept, they make an access key and sign in under Admin tools.</div>
+<div style="font-size:12.5px;line-height:1.45;color:var(--ink3);margin-bottom:12px">GitHub emails them an invite.</div>
 <input value="{{ teamInvite }}" onInput="{{ onTeamInvite }}" placeholder="GitHub username" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;height:50px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;outline:none;margin-bottom:16px">
 <button onClick="{{ sendInvite }}" style="width:100%;height:50px;border:none;border-radius:999px;background:{{ ccBtnBg }};color:{{ ccBtnFg }};font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer">{{ inviteLabel }}</button>
 </sc-if>
-<div data-g="card" style="padding:16px;border-radius:24px;background:var(--card);font-size:13px;line-height:1.5;color:var(--ink2);margin-top:24px"><strong style="color:var(--ink)">Handing over each year:</strong> add next year's officers here, then remove graduating ones. Keep the club's GitHub owner account (or club Gmail) with the president.</div>
 </sc-if>
 
-<sc-if value="{{ ccNoServerNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;line-height:1.45;color:var(--ink4);margin-top:24px">Reports, the help inbox and the collector list need the members server (the push address in club.json).</div></sc-if>
+<sc-if value="{{ ccNoServerNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;line-height:1.45;color:var(--ink4);margin-top:24px">Members server not connected.</div></sc-if>
 </div>
 </sc-if>
 
@@ -6448,11 +6438,11 @@ class Component extends DCLogic {
         const IC = { news: "M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6", drops: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", pins: BADGE_ICON.pins, awards: BADGE_ICON.medal, chal: BADGE_ICON.flag, seasons: BADGE_ICON.season, members: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", reports: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7", help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01", team: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z", ranks: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" };
         const T = (k, label, sub, badge, tone) => ({ label, sub, pick: () => go(k), iconD: IC[k], hasBadge: !!badge, badge: badge || "", iconBg: tone === "gold" ? "var(--gold-tint2)" : tone === "blue" ? "var(--blue-tint2)" : "var(--surface)", iconFg: tone === "gold" ? "var(--gold-deep)" : tone === "blue" ? "var(--navy-fg)" : "var(--ink2)" });
         const groups = [
-          { title: "Post", items: [T("news", "News", "Announcements and alerts", 0, "gold"), T("drops", "Drops", upcoming ? upcoming + " upcoming" : "Schedule a pin drop", 0, "gold")] },
+          { title: "Post", items: [T("news", "News", "", 0, "gold"), T("drops", "Drops", upcoming ? upcoming + " upcoming" : "", 0, "gold")] },
           { title: "Club content", items: [T("pins", "Pins", (club.pins || []).length + " pins", 0, "blue"), T("chal", "Challenges", running ? running + " running" : "None running", 0, "blue"), T("awards", "Awards", (club.awards || []).length + " awards", 0, "blue"), T("seasons", "Seasons", seasonName(CUR_SEASON), 0, "blue"), T("ranks", "Ranks", "Pin Warrior at " + (RANKS[0] || [50])[0] + " pts", 0, "blue")] }
         ];
-        if (API) groups.push({ title: "People", items: [T("members", "Members", st.members != null ? st.members + " members" : "Who's joined", 0), T("reports", "Reports", "Flagged messages", st.openReports || 0), T("help", "Help", "Member questions", st.helpWaiting || 0), T("team", "Team", "Officers and access", 0)] });
-        else groups.push({ title: "People", items: [T("team", "Team", "Officers and access", 0)] });
+        if (API) groups.push({ title: "People", items: [T("members", "Members", st.members != null ? st.members + " members" : "", 0), T("reports", "Reports", "", st.openReports || 0), T("help", "Help", "", st.helpWaiting || 0), T("team", "Team", "", 0)] });
+        else groups.push({ title: "People", items: [T("team", "Team", "", 0)] });
         const names = { news: "News", drops: "Drops", pins: "Pins", chal: "Challenges", awards: "Awards", seasons: "Seasons", ranks: "Ranks", members: "Members", reports: "Reports", help: "Help", team: "Team" };
         return { ccGroups: groups, ccOnHome: !names[tab], ccInSection: !!names[tab], ccSecTitle: names[tab] || "", ccGoHome: () => this.setState({ ccTab: "home", ccError: "", ccConfirm: null }) };
       })(),
@@ -6556,7 +6546,7 @@ class Component extends DCLogic {
           this.setState({ adm_members: (this.state.adm_members || []).map(x => x.id === m.id ? Object.assign({}, x, { officer: !m.officer }) : x),
             toast: (m.name || "Member") + (m.officer ? " no longer shows the Admin badge" : " now shows the Admin badge") });
         }),
-        sub: m.email + (m.verified ? " ✓ verified" : " · not verified") + " · " + (classLabel(m.classYear) ? classLabel(m.classYear) + " · " : "") + m.pins + " pins · joined " + new Date(m.created).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        sub: m.email + (m.verified ? "" : " · not verified") + " · " + m.pins + " pin" + (m.pins === 1 ? "" : "s"),
         hasNote: !!(s.admCodes || {})[m.id], note: (s.admCodes || {})[m.id] ? "Reset code: " + s.admCodes[m.id] + "  ·  works for 48 hours. Send it to " + (m.name || "them") + " privately." : "",
         canEdit: true, editLabel: "Reset code", canRemove: true,
         edit: () => this.admCall("POST", "/admin/members/" + m.id + "/reset", {}).then(r => r.ok ? this.setState({ admCodes: Object.assign({}, this.state.admCodes || {}, { [m.id]: r.data.code }) }) : this.setState({ ccError: r.data.error || "Couldn't make a code." })),
@@ -6595,14 +6585,14 @@ class Component extends DCLogic {
       },
       admHelpRows: (s.adm_help || []).map(h => ({
         title: (h.name || "Removed member") + " " + (h.handle || "") + " · " + (h.kind || "Question"),
-        sub: new Date(h.created).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (h.reply ? " · replied" : " · waiting for a reply"),
+        sub: new Date(h.created).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (h.reply ? " · replied" : ""),
         hasNote: true, note: h.body + (h.reply ? "\n\nYou replied: " + h.reply : ""),
         canEdit: !!h.name, editLabel: h.reply ? "Reply again" : "Reply", canRemove: false,
         edit: () => this.setState({ admReply: h, admReplyText: "" })
       })),
       // team
       teamIsOwner: admin, teamLoading: !!s.teamLoading,
-      teamNote: admin ? "You're an owner, so you can add and remove officers." : "Only the club's owner account can add or remove officers.",
+      teamNotOwner: !admin,
       teamInvite: s.teamInvite || "", onTeamInvite: e => this.setState({ teamInvite: e.target.value.trim().replace(/^@/, ""), ccError: "" }),
       inviteLabel: busy ? "Sending…" : "Send invite",
       sendInvite: () => {
@@ -6719,7 +6709,6 @@ class Component extends DCLogic {
       pSeasonChips: seasons.slice(0, 4).map(y => chip(pSeason === y, y, () => this.setState({ pSeason: y }))),
       pShowRarity: !s.pSecret,
       pRarityTitle: "Starting rarity",
-      pRarityHelp: "Optional first guess. Once collectors log it, rarity updates on its own from how many own it. Secret pins work the same way, so they need no rarity.",
       pRarityChips: [[1, "Common"], [1.5, "Rare"], [2, "Very rare"], [null, "Not sure"]].map(([v, l]) => chip(pRarity === v, l, () => this.setState({ pRarity: v }))),
       pHideChips: [[false, "Live now"], [true, "Hide until its drop"]].map(([v, l]) => chip(!!s.pHidden === v, l, () => this.setState({ pHidden: v }))),
       pTypeChips: [[false, "Official"], [true, "Secret"]].map(([v, l]) => chip(!!s.pSecret === v, l, () => this.setState({ pSecret: v }))),
@@ -6753,7 +6742,7 @@ class Component extends DCLogic {
       },
       ccPinCount: pins.length,
       ccPinRows: pins.slice().reverse().map(p => Object.assign({
-        title: p.name, sub: (p.hidden ? "Hidden until its drop · " : "") + p.season + " · " + (p.secret ? "Secret" : "Official") + " · " + ((r => r ? r.tier.key + " (" + r.pts + " pts)" : "")(rarityTable(this.everyone())[p.id])) + (s.adm_pins ? (q => " · owned by " + q.owned + " · wanted by " + q.wanted + " · " + q.extras + " extra" + (q.extras === 1 ? "" : "s"))(Object.assign({ owned: 0, wanted: 0, extras: 0 }, (s.adm_pins.pins || {})[p.id] || {})) : ""),
+        title: p.name, sub: (p.hidden ? "Hidden until its drop · " : "") + p.season + " · " + (p.secret ? "Secret · " : "") + ((r => r ? r.tier.key : "")(rarityTable(this.everyone())[p.id])) + (s.adm_pins ? (q => " · " + q.owned + " own it")(Object.assign({ owned: 0, wanted: 0, extras: 0 }, (s.adm_pins.pins || {})[p.id] || {})) : ""),
         img: pinImg(p), hasImg: !!pinImg(p), canEdit: true, editLabel: "Edit",
         edit: () => this.setState({ pEdit: p.id, pName: p.name, pSeason: p.season, pSecret: !!p.secret, pHidden: !!p.hidden, pRarity: typeof p.rarity === "number" ? p.rarity : null, pImg: null, pOrg: p.org || "", pOrgAbout: p.orgAbout || "", pOrgUrl: p.orgUrl || "", ccError: "" }),
         remove: confirm("p" + p.id, () => this.ccSave(d => { d.pins = (d.pins || []).filter(x => x.id !== p.id); d.drops = (d.drops || []).filter(x => x.pin !== p.id); (d.awards || []).forEach(a => { if (a.rule && Array.isArray(a.rule.pins)) a.rule.pins = a.rule.pins.filter(x => x !== p.id); }); }, "Remove pin: " + p.name).catch(() => {}))
@@ -6774,8 +6763,8 @@ class Component extends DCLogic {
           ccChActive: act.map(c => Object.assign({ title: c.title, pts: c.pts, desc: c.desc + (c.start > now ? " · starts " + shortDate(c.start) : "") + " · ends " + (c.end === seasonEnd(c.season) ? "with the season" : shortDate(c.end - 1)), done: everyone.filter(p => this.challengeProgress(p, c).done).length + " finished",
             // ending early keeps the badges people already earned
             remove: confirm("ch" + c.key, () => this.ccSave(d => { d.challenges = (d.challenges || []).map(x => x.id === c.key ? Object.assign({}, x, { end: Date.now() }) : x); }, "End challenge: " + c.title).catch(() => {})) }, rm("ch" + c.key), { rmLabel: s.ccConfirm === "ch" + c.key ? "Confirm" : "End now" })),
-          ccChLib: libOpts.map(l => ({ v: l.id, label: l.title + " — " + l.desc.replace("{pin}", "a pin you pick") + " · " + libLength(l) + " · +" + l.pts })),
-          chLib: lib.id, onChLib: set("chLib"), chNeedsPin: lib.type === "pin",
+          ccChLib: libOpts.map(l => ({ v: l.id, label: l.title + " (+" + l.pts + ")" })),
+          chLib: lib.id, onChLib: set("chLib"), chLibLine: lib.desc.replace("{pin}", "the pin you pick") + " · " + libLength(lib), chNeedsPin: lib.type === "pin",
           ccChPins: allP.map(p => ({ v: p.id, label: p.name })), chPin, onChPin: set("chPin"),
           addChallenge: () => {
             if (busy || !room) return;
