@@ -199,7 +199,11 @@
 - Club email for sign-in codes, plus asking Vanderbilt IT to allowlist it (codes land in quarantine).
 
 ## Before launch
-- Clear test accounts, messages and swaps from the live server (confirm with Leo first).
+- **Launch reset (Leo's plan, Dec 24). Do not run until Leo says go, right before launch.** Everyone starts over like a new app: delete every account, board, swap, message and related record; member numbers restart at 1, Leo signs up first.
+  - Waiting on: sign-up emails getting through Vanderbilt's quarantine, the official pin photos and the official pin list.
+  - Needs building first: (1) a full wipe on the server. Deleting accounts one by one keeps the old member numbers used up, so new ones would not restart at 1. (2) A way to tell phones to drop their saved member list, or old members would still show on phones that had the app. (3) Clearing alert sign-ups tied to old accounts.
+  - Order on the day: test a sign-up email, back up, wipe, Leo signs up (no. 1), then officers, turn officer badges back on, then everyone else.
+  - "Since" on the card follows the sign-up date: before Jan 11 it says Fall 2026, from Jan 11 on Spring 2027.
 - Leo's call (Dec 24): Fall 2026 stays unlocked like Fall 2025 and Spring 2026, since everything gets reset for launch. The Fall 2026 challenge (Open for Business) and its badge are already removed; start Spring 2027 with fresh challenges in Control Center.
 
 ## Design decisions (keep consistent)
