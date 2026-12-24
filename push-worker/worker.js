@@ -13,7 +13,7 @@
 //
 // Bindings (set in Cloudflare dashboard or wrangler.toml):
 //   KV namespace  -> PUSH
-//   Variable      -> SITE   e.g. "https://leosilver6.github.io/vandy-pinboard/"  (where club.json lives)
+//   Variable      -> SITE   e.g. "https://vanderbiltpincollectorsclub.github.io/vandy-pinboard/"  (where club.json lives)
 
 const BATCH = 40;                       // phones per minute (free plan allows 50 outgoing requests)
 const CLUB_TZ = "America/Chicago";
@@ -168,7 +168,7 @@ async function nightlyBackup(env, force) {
   if (!force && (ct.getHours() < 3 || (await env.PUSH.get("backup:last")) === day)) return null;
   const stub = env.CLUB.get(env.CLUB.idFromName("club"));
   const dump = await (await stub.fetch("https://club/internal/backup")).text();
-  await env.PUSH.put("backup:" + day, dump, { expirationTtl: 31 * 86400 });
+  await env.PUSH.put("backup:" + day, dump, { expirationTtl: 30 * 86400 });
   await env.PUSH.put("backup:last", day);
   return { day, bytes: dump.length };
 }
@@ -246,6 +246,22 @@ async function sha256(text) { return b64u(await crypto.subtle.digest("SHA-256", 
 class HttpError extends Error { constructor(status, msg, extra) { super(msg); this.status = status; this.extra = extra; } }
 const fail = (status, msg, extra) => { throw new HttpError(status, msg, extra); };
 
+// Mirrors the app's rarity table: a pin's points follow how many active members own it (tiers fixed, blended with the officers' starting guess)
+const RARITY_TIERS = [[0.04, 8], [0.10, 5], [0.25, 3], [0.50, 2], [1.01, 1]];
+const LOCK_FROM = "2027-01-01";  // seasons starting from here (Spring 2027 on) lock when they end
+const RANK_GOALS = { "Silver": 5, "Gold": 12, "Platinum": 22, "Diamond": 35, "Pin Warrior": 50 };  // the app's defaults
+const START_SHARE = { 1: 0.6, 1.5: 0.3, 2: 0.12 };
+function rarityPoints(pins, boards) {
+  pins = pins.filter(p => !p.hidden);
+  const official = new Set(pins.filter(p => !p.secret).map(p => p.id));
+  const active = boards.filter(b => b.some(id => official.has(id))), n = active.length, w = Math.max(0, Math.min(1, (n - 1) / 19)), out = {};
+  for (const p of pins) {
+    const owners = active.filter(b => b.includes(p.id)).length, live = n ? owners / n : 0;
+    const start = p.secret ? 0.15 : START_SHARE[p.rarity] != null ? START_SHARE[p.rarity] : 0.4, share = w * live + (1 - w) * start;
+    out[p.id] = (RARITY_TIERS.find(t => share < t[0]) || RARITY_TIERS[4])[1];
+  }
+  return out;
+}
 export class Club {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env; this.sql = ctx.storage.sql;
@@ -286,6 +302,8 @@ export class Club {
     try { q(`ALTER TABLE users ADD COLUMN ref TEXT`); } catch (e) {}  // who invited them (their invite link)
     // membership number: given once at sign-up and never reused (accounts from before this get numbers in the order they joined)
     try { q(`ALTER TABLE users ADD COLUMN member_no INTEGER`); } catch (e) {}
+    try { q(`ALTER TABLE users ADD COLUMN hidden TEXT`); } catch (e) {}    // suggested trades they hid (member ids)
+    try { q(`ALTER TABLE users ADD COLUMN award_at TEXT`); } catch (e) {}  // when each award was first earned: { awardId: time } (0 = earned before dates were kept)
     { const todo = [...q(`SELECT id FROM users WHERE member_no IS NULL AND deleted = 0 ORDER BY created, id`)];
       let n = ([...q(`SELECT MAX(member_no) AS n FROM users`)][0] || {}).n || 0;
       todo.forEach(r => this.sql.exec(`UPDATE users SET member_no = ? WHERE id = ?`, ++n, r.id)); }
@@ -301,9 +319,11 @@ export class Club {
   run(query, ...args) { this.sql.exec(query, ...args); }
   now() { const t = Date.now(); this._last = Math.max(t, (this._last || 0) + 1); return this._last; }
 
+  // match and weekly nudges look back up to 7 days, so those are kept longer
+  dropOldHits() { this.run("DELETE FROM hits WHERE t < ? AND (t < ? OR (k NOT LIKE 'match:%' AND k NOT LIKE 'weekly:%'))", Date.now() - 24 * HOUR, Date.now() - 8 * 24 * HOUR); }
   limit(key, max, windowMs) {
     const since = Date.now() - windowMs;
-    this.run("DELETE FROM hits WHERE t < ?", Date.now() - 24 * HOUR);
+    this.dropOldHits();
     const n = this.row("SELECT COUNT(*) AS n FROM hits WHERE k = ? AND t > ?", key, since).n;
     if (n >= max) fail(429, "Too many tries. Wait a few minutes and try again.");
     this.run("INSERT INTO hits (k, t) VALUES (?, ?)", key, Date.now());
@@ -314,9 +334,9 @@ export class Club {
     const verified = !!u.verified;
     return { id: u.id, name: u.name, handle: u.handle, classYear: u.class_year, instagram: u.instagram || "", favoritePin: u.fav || null,
       owned: parse(u.owned, []), wants: parse(u.wants, []), extras: parse(u.extras, []), extraCounts: parse(u.counts, {}), verified, officer: !!u.officer, updated: u.updated,
-      joined: u.created, memberNo: u.member_no || 0 };
+      joined: u.created, memberNo: u.member_no || 0, awardAt: parse(u.award_at, {}) };
   }
-  privateUser(u) { return Object.assign(this.publicUser(u), { email: u.email, history: parse(u.history, []), traded: (this.tradeCounts()[u.id] || 0), tradeTimes: this._tcTimes[u.id] || [], invites: this.inviteCounts()[u.id] || 0, chDone: this.chDoneFor(u.id) }); }
+  privateUser(u) { return Object.assign(this.publicUser(u), { email: u.email, history: parse(u.history, []), traded: (this.tradeCounts()[u.id] || 0), tradeTimes: this._tcTimes[u.id] || [], invites: this.inviteCounts()[u.id] || 0, chDone: this.chDoneFor(u.id), sugHidden: parse(u.hidden, []) }); }
   // Trade points: each completed swap or gift earns 1 point for every person who gave at least one pin in it.
   // Anti-farming: a swap only counts for a giver if it moves a pin they haven't already earned a point for
   // giving to that same person, that isn't a pin they got from that person (no passing pins back and forth),
@@ -340,7 +360,8 @@ export class Club {
         const pair = [giver, taker].sort().join("|") + ":" + giver;
         if (fresh.length && !(pairLast[pair] && w.updated - pairLast[pair] < WEEK)) {
           counts[giver] = (counts[giver] || 0) + 1; pairLast[pair] = w.updated;
-          (times[giver] = times[giver] || []).push(w.updated);  // when each counted trade happened (for seasons and challenges) fresh.forEach(p => mine.add(p + ">" + taker));
+          (times[giver] = times[giver] || []).push(w.updated);  // when each counted trade happened (for seasons and challenges)
+          fresh.forEach(p => mine.add(p + ">" + taker));
         }
         const g = gotFrom[taker + ">" + giver] = gotFrom[taker + ">" + giver] || new Set(); pins.forEach(p => g.add(p));
       }
@@ -447,7 +468,8 @@ export class Club {
   backupDump() {
     const t = name => this.rows("SELECT * FROM " + name);
     return { at: Date.now(), users: t("users"), messages: t("messages"), swaps: t("swaps"), topics: t("topics"), reports: t("reports"),
-      help: t("help"), blocks: t("blocks"), mutes: t("mutes"), board_history: t("board_history") };
+      help: t("help"), blocks: t("blocks"), mutes: t("mutes"), board_history: t("board_history"),
+      season_final: t("season_final"), chdone: t("chdone"), wishes: t("wishes") };
   }
   setTopic(x, y, pin, t) {
     const [a, b] = x < y ? [x, y] : [y, x];
@@ -492,11 +514,16 @@ export class Club {
   async freezeSeasons() {
     const club = await this.club(), now = Date.now(), done = [];
     for (const [name, d] of Object.entries(club.seasonDates || {})) {
-      if (!okDate((d || [])[1])) continue;
+      if (!okDate((d || [])[0]) || !okDate((d || [])[1]) || d[0] < LOCK_FROM) continue;  // seasons before Spring 2027 stay live
       const end = clubInstant(d[1], "00:00") + 864e5;  // end of the last day, Nashville
       if (now < end || now - end > 14 * 864e5) continue;
       if (this.row("SELECT COUNT(*) AS n FROM season_final WHERE season = ?", name).n) continue;
-      for (const u of this.rows("SELECT id, owned FROM users WHERE deleted = 0")) this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, ?, ?, ?)", name, u.id, u.owned || "[]", now);
+      const users = this.rows("SELECT id, owned, verified FROM users WHERE deleted = 0");
+      for (const u of users) this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, ?, ?, ?)", name, u.id, u.owned || "[]", now);
+      // freeze what each pin was worth at the end of the season too, so later pins never change its scores
+      this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, '_pts', ?, ?)", name, JSON.stringify(rarityPoints(club.pins || [], users.filter(u => !this.emailOn() || u.verified).map(u => parse(u.owned, [])))), now);  // same members the app shows
+      // and the rank goals, so changing them later never changes a finished season's tiers
+      this.run("INSERT OR IGNORE INTO season_final (season, uid, owned, at) VALUES (?, '_ranks', ?, ?)", name, JSON.stringify(Object.assign({}, RANK_GOALS, club.rankPoints || {})), now);
       done.push(name);
     }
     return { frozen: done };
@@ -505,7 +532,9 @@ export class Club {
   // Same rules as challengeProgress() in the app.
   async checkChallenges(uid) {
     const club = await this.club(), now = Date.now();
-    const live = (club.challenges || []).filter(c => c && c.id && c.type && (Number(c.start) || 0) <= now && now < (Number(c.end) || 0));
+    // a challenge never runs past the end of its season
+    const sEnd = c => { const d = (club.seasonDates || {})[c.season]; return d && okDate(d[1]) ? clubInstant(d[1], "00:00") + 864e5 : Infinity; };
+    const live = (club.challenges || []).filter(c => c && c.id && c.type && (Number(c.start) || 0) <= now && now < Math.min(Number(c.end) || 0, sEnd(c)));
     if (!live.length) return;
     const u = this.row("SELECT * FROM users WHERE id = ? AND deleted = 0", uid); if (!u) return;
     const done = this.chDoneFor(uid), owned = new Set(parse(u.owned, [])), pins = club.pins || [];
@@ -606,15 +635,36 @@ export class Club {
     }));
   }
   blockedEither(a, b) { return !!this.row("SELECT 1 AS x FROM blocks WHERE (uid = ? AND bid = ?) OR (uid = ? AND bid = ?)", a, b, b, a); }
-  removeUser(uid) {
-    const t = this.now();
-    this.run(`UPDATE users SET deleted = 1, email = ?, pw = '', name = NULL, handle = NULL, instagram = NULL, fav = NULL, owned = '[]', wants = '[]', extras = '[]', counts = '{}', history = '[]', updated = ? WHERE id = ?`, "deleted:" + uid, t, uid);
-    this.run("DELETE FROM sessions WHERE uid = ?", uid);
-    this.run("DELETE FROM messages WHERE from_id = ? OR to_id = ?", uid, uid);
+  // Deleting an account erases everything personal. What stays, with no name on it: completed swaps (so the other
+  // person keeps their points), the class group (their awards count it), and the member number (never given out twice).
+  async removeUser(uid) {
+    const t = this.now(), u = this.row("SELECT email FROM users WHERE id = ? AND deleted = 0", uid);
+    if (u) ["codes", "skipcode"].forEach(n => this.run("DELETE FROM " + n + " WHERE email = ?", u.email));
+    this.run("UPDATE users SET deleted = 1, email = ?, updated = ? WHERE id = ?", "deleted:" + uid, t, uid);
     this.run("UPDATE swaps SET status = 'cancelled', updated = ? WHERE (from_id = ? OR to_id = ?) AND status IN ('pending','accepted')", t, uid, uid);
+    const subs = this.rows("SELECT sub FROM pushlinks WHERE uid = ?", uid);
+    this.scrubUser(uid);
+    this._tc = null; this._as = null;
+    for (const s of subs) { try { await this.env.PUSH.delete("sub:" + s.sub); } catch (e) {} }  // no more alerts to that phone
+  }
+  scrubUser(uid) {
+    this.run(`UPDATE users SET pw = '', salt = '', name = NULL, handle = NULL, instagram = NULL, fav = NULL, owned = '[]', wants = '[]', extras = '[]', counts = '{}', history = '[]',
+      hidden = NULL, award_at = NULL, ref = NULL, seen = NULL, created = NULL, verified = 0, officer = 0 WHERE id = ? AND deleted = 1`, uid);
+    ["sessions", "board_history", "chdone", "season_final", "pushlinks", "resets"].forEach(n => this.run("DELETE FROM " + n + " WHERE uid = ?", uid));
+    this.run("DELETE FROM messages WHERE from_id = ? OR to_id = ?", uid, uid);
+    this.run("DELETE FROM topics WHERE a = ? OR b = ?", uid, uid);
     this.run("DELETE FROM blocks WHERE uid = ? OR bid = ?", uid, uid);
-    this.run("DELETE FROM pushlinks WHERE uid = ?", uid);
+    this.run("DELETE FROM mutes WHERE uid = ? OR mid = ?", uid, uid);
     this.run("DELETE FROM help WHERE by_id = ?", uid);
+    this.run("UPDATE swaps SET note = '' WHERE from_id = ? OR to_id = ?", uid, uid);
+    this.run("UPDATE wishes SET giver = '' WHERE giver = ?", uid); this.run("UPDATE wishes SET taker = '' WHERE taker = ?", uid);
+  }
+  // Runs before each nightly backup: reports go after a year, and accounts deleted before this rule existed get fully erased.
+  purge() {
+    this.run("DELETE FROM reports WHERE created < ?", Date.now() - 365 * 24 * HOUR);
+    this.run("DELETE FROM codes WHERE expires < ?", Date.now() - 24 * HOUR);
+    this.dropOldHits();
+    this.rows("SELECT id FROM users WHERE deleted = 1").forEach(u => this.scrubUser(u.id));
   }
 
   async fetch(req) {
@@ -623,7 +673,7 @@ export class Club {
       // Only the scheduled tick can reach this: public requests are forwarded here only under /api/.
       if (url.pathname === "/internal/weekly") return json(await this.weeklyDigest());
       if (url.pathname === "/internal/season") return json(await this.freezeSeasons());
-      if (url.pathname === "/internal/backup") return json(this.backupDump());
+      if (url.pathname === "/internal/backup") { this.purge(); return json(this.backupDump()); }
       const path = url.pathname.replace(/^\/api/, "");
       const m = req.method;
       const body = ["POST", "PUT", "DELETE"].includes(m) ? await req.json().catch(() => ({})) : {};
@@ -737,11 +787,18 @@ export class Club {
           const before = { extras: parse(u.extras, []), wants: parse(u.wants, []) }, after = { extras: parse(bf.extras, []), wants: parse(bf.wants, []) };
           this.ctx.waitUntil(this.matchAlerts(Object.assign({}, u, { name: p.name }), before, after).catch(() => {}));
         }
+        if (Array.isArray(body.sugHidden)) this.run("UPDATE users SET hidden = ? WHERE id = ?", JSON.stringify(idList(body.sugHidden).slice(0, 300)), u.id);
+        if (body.awardAt && typeof body.awardAt === "object") {
+          // first time an award is seen earned wins; times are never moved later
+          const cur = parse(u.award_at, {}), lim = Date.now() + DAY;
+          for (const k of Object.keys(body.awardAt).slice(0, 300)) { const id = str(k, 64), t = Math.round(Number(body.awardAt[k])); if (!id || !(t === 0 || (t > 1.7e12 && t < lim))) continue; if (!(id in cur)) cur[id] = t; }
+          this.run("UPDATE users SET award_at = ? WHERE id = ?", JSON.stringify(cur), u.id);
+        }
         await this.checkChallenges(u.id);
         if (u.ref) await this.checkChallenges(u.ref);  // their first pin may finish their inviter's Bring a Buddy
         return json({ user: this.privateUser(this.row("SELECT * FROM users WHERE id = ?", u.id)) });
       }
-      if (path === "/me" && m === "DELETE") { const u = await this.auth(req); this.removeUser(u.id); return json({ ok: true }); }
+      if (path === "/me" && m === "DELETE") { const u = await this.auth(req); await this.removeUser(u.id); return json({ ok: true }); }
 
       // ---------- members ----------
       if (path === "/members" && m === "GET") {
@@ -967,7 +1024,7 @@ export class Club {
           this.run("INSERT OR REPLACE INTO skipcode (email, added) VALUES (?, ?)", email, this.now());
           return json({ ok: true, email });
         }
-        if ((mm = /^\/admin\/members\/([\w-]+)$/.exec(path)) && m === "DELETE") { this.removeUser(mm[1]); return json({ ok: true }); }
+        if ((mm = /^\/admin\/members\/([\w-]+)$/.exec(path)) && m === "DELETE") { await this.removeUser(mm[1]); return json({ ok: true }); }
         if ((mm = /^\/admin\/members\/([\w-]+)\/verify$/.exec(path)) && m === "POST") {
           const u = this.row("SELECT id FROM users WHERE id = ? AND deleted = 0", mm[1]); if (!u) fail(404, "Member not found.");
           this.run("UPDATE users SET verified = 1, updated = ? WHERE id = ?", this.now(), u.id);  // for codes stuck in a spam filter

@@ -126,6 +126,16 @@
 **Added Dec 17**
 49. Tap a pin picture on its card to see it full screen (tap anywhere or the X to close).
 
+**Added Dec 19**
+50. Commodore look: Vanderbilt brand colors (Flat Gold #CFAE70, Black #1C1C1C, Cream, Sand, grays; Sky, Sage, Oak and Highlight for awards and rarity), Oswald headings in caps with Inter for text, and a matching dark mode. The membership card stays metallic gold and the Liquid Glass tab bar stays.
+51. Trade opens on Find trades. Suggested trades replaces Perfect swaps and Has extras you need: one fair swap per member, with up to 3 pins each way. Swipe a suggestion left to hide it on this phone; Show again brings them back.
+52. Looking for and Up for trade on profiles show just the pin pictures. Member profile stats read You need, They want, Trades.
+53. Dark cards are Vanderbilt black instead of navy (a touch lighter with a thin edge in dark mode). The season dates on Home sit on one line around a thin bar with a dot for today. No star badges on Suggested trades pins.
+54. Progress bars on the leaderboard, My Collection and member profiles match the Home date bar: a thin line with a dot. People with no favorite pin show a letter in a Sky circle on the leaderboard.
+55. Dark mode: the Leaderboard, My Collection, profile stats and member progress cards turn cream with dark text; the Home season card does too. Rarity rings use classic game colors (gray, green, blue, purple, gold) so they read at a glance. Awards use brighter brand colors: blue secrets, green trading, copper pin sets, gold challenges, so copper and gold never look alike.
+56. Color sweep: every leftover old gold, navy and warm gray (badges, coins, ranks, share images, launch screen, privacy page) now uses the Vanderbilt palette. Hidden suggested trades are saved to the account, and the server keeps the date each award was first earned so profiles show the truly most recent ones (awards from before this keep the estimated order). Needs the updated push-worker/worker.js deployed.
+57. Season recap: when a season ends, members see their final place, points, rank, new pins, trades and awards once (before the new-season welcome), with Share (an Instagram image). Past seasons on the Leaderboard have a "Your … recap" button.
+
 ### Ask the comms / marketing team
 - Would they like to **redesign the award badges**? (We can upload their art straight into the app.)
 - Would they like to **redesign the app icon** (the picture on the phone's Home Screen)?
@@ -174,6 +184,7 @@
 - **Trading cards.** On hold until Leo sends his changes.
 - **Home Screen widgets** (needs a real App Store app; the Home Screen web app can't do widgets). Ideas: countdown to the next drop, your rank and points, season countdown.
 - **Membership card in Apple Wallet.** Needs an Apple Developer account ($99/year), so it waits for the App Store. The card already has what a pass needs: name, member number, "Since" season, QR code.
+- **Friends and activity feed** (after launch). Mocked on 2026-12-21: latest three items on Home, a feed of new pins, swaps, ranks and challenges with claps and "Offer a swap", a friends list, and privacy toggles. No comments. Suggested start: one club-wide feed without friend requests, grouping bulk adds ("Alex added 14 pins").
 
 ## Waiting on
 - Official pin art for all pins (the 15 newest pins use temporary photos).

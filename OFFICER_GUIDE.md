@@ -1,6 +1,6 @@
 # Vandy Pinboard: Officer Handbook
 
-This is for whoever runs the Vanderbilt Pin Collecting Club's app. You don't need to know how to code. Everything here is free.
+This is for whoever runs the Vanderbilt Pin Collectors Club's app. You don't need to know how to code. Everything here is free.
 
 ---
 
@@ -98,5 +98,6 @@ Accounts, boards, messages, swaps, reports and the help inbox run on the same fr
 - **Control Center says the key was rejected:** it expired. Make a new one (section 3) and sign in again.
 - **Something looks broken after an edit:** on github.com, open `club.json` → **History** → pick the last good version → view the file and copy its contents back, or ask a technical member to revert the commit. Every change is saved, so nothing is ever truly lost.
 - **Member forgot their password:** Control Center → Members → search them → **Reset code**. They tap Sign in → **Forgot your password?** and enter it with a new password.
+- **Reports:** come from reported conversations. The person reported is never told who filed it.
 - **Member lost their phone:** they just sign in on the new phone. Their board, lists and messages come back.
 - **Member lost their phone (older backups):** if they saved a backup code, they add the app on the new phone, tap **Already have an account? Sign in → Restore from a backup code**, paste the code and choose a password.

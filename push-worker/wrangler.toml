@@ -4,8 +4,8 @@ main = "worker.js"
 compatibility_date = "2025-01-01"
 
 [vars]
-SITE = "https://leosilver6.github.io/vandy-pinboard/"
-REPO = "leosilver6/vandy-pinboard"
+SITE = "https://vanderbiltpincollectorsclub.github.io/vandy-pinboard/"
+REPO = "vanderbiltpincollectorsclub/vandy-pinboard"
 
 # Create once:  npx wrangler kv namespace create PUSH   (then paste the id here)
 [[kv_namespaces]]

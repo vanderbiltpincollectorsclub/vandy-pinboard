@@ -20,12 +20,12 @@ function doPost(e) {
     to: to,
     name: 'Vandy Pinboard',
     subject: 'Your Vandy Pinboard code: ' + code,
-    body: 'Your code to ' + what + ' is ' + code + '.\n\nIt works for 15 minutes. If you didn\'t ask for this, you can ignore this email.\n\nVandy Pinboard · Vanderbilt Pin Collecting Club',
+    body: 'Your code to ' + what + ' is ' + code + '.\n\nIt works for 15 minutes. If you didn\'t ask for this, you can ignore this email.\n\nVandy Pinboard · Vanderbilt Pin Collectors Club',
     htmlBody: '<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:420px;margin:0 auto;padding:24px;color:#16181c">' +
       '<div style="font-size:15px;line-height:1.5">Your code to ' + what + ' is</div>' +
       '<div style="font-size:34px;font-weight:800;letter-spacing:6px;margin:14px 0;padding:14px 0;text-align:center;background:#faf1de;border-radius:16px">' + code + '</div>' +
       '<div style="font-size:13px;line-height:1.5;color:#57534a">It works for 15 minutes. If you didn\'t ask for this, you can ignore this email.</div>' +
-      '<div style="font-size:12px;color:#7f7869;margin-top:18px">Vandy Pinboard · Vanderbilt Pin Collecting Club</div></div>'
+      '<div style="font-size:12px;color:#7f7869;margin-top:18px">Vandy Pinboard · Vanderbilt Pin Collectors Club</div></div>'
   });
   return out({ ok: true });
 }
