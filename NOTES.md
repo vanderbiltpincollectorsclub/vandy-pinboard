@@ -200,6 +200,7 @@
 
 ## Before launch
 - Clear test accounts, messages and swaps from the live server (confirm with Leo first).
+- Leo's call (Dec 24): Fall 2026 stays unlocked like Fall 2025 and Spring 2026, since everything gets reset for launch. The Fall 2026 challenge (Open for Business) and its badge are already removed; start Spring 2027 with fresh challenges in Control Center.
 
 ## Design decisions (keep consistent)
 - Fonts: Caprasimo (headings) + Figtree (text). Don't change fonts.
