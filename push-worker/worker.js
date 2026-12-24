@@ -262,10 +262,11 @@ function rarityPoints(pins, boards) {
   }
   return out;
 }
+const RESET_TABLES = ["users", "sessions", "messages", "swaps", "topics", "reports", "help", "blocks", "mutes", "pushlinks", "resets", "hits", "board_history", "skipcode", "codes", "chdone", "season_final", "wishes"];
 export class Club {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env; this.sql = ctx.storage.sql;
-    ctx.blockConcurrencyWhile(async () => this.migrate());
+    ctx.blockConcurrencyWhile(async () => { this.migrate(); await this.launchReset(); });
   }
   migrate() {
     const q = s => this.sql.exec(s);
@@ -314,6 +315,23 @@ export class Club {
     q(`CREATE TABLE IF NOT EXISTS wishes (id INTEGER PRIMARY KEY AUTOINCREMENT, giver TEXT, taker TEXT, pin TEXT, gift INTEGER, at INTEGER)`);
     q(`CREATE INDEX IF NOT EXISTS hits_k ON hits(k, t)`);
   }
+  // One-time fresh start for launch. Runs only when the worker is deployed with a LAUNCH_RESET variable (any new name),
+  // once per name, and never without a backup first (KV "backup:before-<name>", kept 30 days). There is no web address for it.
+  async launchReset() {
+    this.run("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)");
+    const name = String(this.env.LAUNCH_RESET || "").trim();
+    if (!name || this.row("SELECT v FROM meta WHERE k = ?", "reset:" + name)) return;
+    try { await this.env.PUSH.put("backup:before-" + name, JSON.stringify(this.backupDump()), { expirationTtl: 30 * 86400 }); }
+    catch (e) { console.log("launch reset skipped: the backup didn't save"); return; }
+    const t = Date.now();
+    this.ctx.storage.transactionSync(() => {
+      // message and swap ids keep counting up, so nothing a phone remembers can match a new one
+      RESET_TABLES.forEach(n => this.run("DELETE FROM " + n));
+      this.run("INSERT INTO meta (k, v) VALUES (?, ?)", "reset:" + name, String(t));
+      this.run("INSERT OR REPLACE INTO meta (k, v) VALUES ('resetAt', ?)", String(t));
+    });
+  }
+  resetAt() { return Number((this.row("SELECT v FROM meta WHERE k = 'resetAt'") || {}).v || 0); }
   rows(query, ...args) { return this.sql.exec(query, ...args).toArray(); }
   row(query, ...args) { return this.rows(query, ...args)[0] || null; }
   run(query, ...args) { this.sql.exec(query, ...args); }
@@ -681,7 +699,7 @@ export class Club {
       let mm;
 
       // ---------- accounts ----------
-      if (path === "/config" && m === "GET") return json({ email: this.emailOn() });
+      if (path === "/config" && m === "GET") return json({ email: this.emailOn(), resetAt: this.resetAt() });
       if (path === "/verify/start" && m === "POST") {
         if (!this.emailOn()) fail(503, "Email codes aren't set up yet.");
         const email = this.checkEmail(body.email);

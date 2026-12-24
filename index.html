@@ -5951,7 +5951,8 @@ class Component extends DCLogic {
   // (or after 3.5 s / when offline), so the launch screen can wait for it and the app opens already correct.
   netBoot() {
     if (!API) return Promise.resolve();
-    apiCall("GET", "/config").then(r => { if (r.ok) this.setState({ emailOn: !!r.data.email }); });
+    const hadTok = !!getTok();
+    apiCall("GET", "/config").then(r => { if (r.ok) { this.setState({ emailOn: !!r.data.email }); this._resetAt = Number(r.data.resetAt || 0); if (!hadTok) this.checkReset(r.data.resetAt); } });
     this.loadNetCache();
     let boot = Promise.resolve();
     if (getTok()) {
@@ -6105,7 +6106,7 @@ class Component extends DCLogic {
       favoritePin: u.favoritePin || null, owned: new Set(u.owned || []), wants: u.wants || [], extras: u.extras || [], extraCounts: u.extraCounts || {},
       history: Array.isArray(u.history) ? u.history : [], email: u.email, acctEmail: u.email, verified: !!u.verified, officer: !!u.officer, tradedNet: Number(u.traded || 0), tradeTimes: u.tradeTimes || [], chDone: u.chDone || {}, invites: Number(u.invites || 0), joined: Number(u.joined || 0), memberNo: Number(u.memberNo || 0), hasAccount: true, stage: "app", authBusy: false, authError: "" }, extra || {});
     this._boardSig = JSON.stringify({ owned: u.owned, wants: u.wants, extras: u.extras, extraCounts: u.extraCounts, history: u.history, instagram: u.instagram || "", favoritePin: u.favoritePin || null, name: u.name, handle: u.handle, classYear: u.classYear });
-    try { localStorage.removeItem("vp-dirty"); } catch (e) {}
+    try { localStorage.removeItem("vp-dirty"); if (this._resetAt) localStorage.setItem("vp-reset", String(this._resetAt)); } catch (e) {}
     // hidden suggestions live on the account (union with any hidden on this phone before it synced)
     let pushHid = null;
     if (Array.isArray(u.sugHidden)) {
@@ -6152,7 +6153,29 @@ class Component extends DCLogic {
     this.setState({ awardAt: Object.assign({}, have, add) });
     apiCall("PUT", "/me", { awardAt: add });
   }
+  // The club started over (launch): forget what this phone saved from before, once. True if that just happened.
+  checkReset(at) {
+    at = Number(at || 0); if (!at) return false;
+    let seen = 0; try { seen = Number(localStorage.getItem("vp-reset") || 0); } catch (e) {}
+    if (seen >= at) return false;
+    try { ["vp-members", "vp-inbox", "vp-finals", "vp-dirty", "vp-rank", "vp-ref", "vp-sug-hidden"].forEach(k => localStorage.removeItem(k)); localStorage.setItem("vp-reset", String(at)); } catch (e) {}
+    OTHERS.length = 0; this._membersSince = 0; this._inboxSince = 0; this._memberRaw = []; this._boardSig = null; this._rankI = undefined;
+    this.setState({ seenAwards: null, revealSeen: "", recapSeen: "", finals: {}, joined: 0, memberNo: 0 }, () => this.persist());
+    return true;
+  }
   sessionEnded() {
+    if (!getTok()) return Promise.resolve();  // already handled (several requests can fail at once)
+    if (this._ending) return this._ending;
+    // signed out because the club started over? Then go to the welcome screen instead of asking for an old password
+    return this._ending = apiCall("GET", "/config").then(r => {
+      this._ending = null;
+      if (!(r.ok && this.checkReset(r.data.resetAt))) return this.askSignIn();
+      setTok(""); this._lastSnap = undefined;
+      this.setState(Object.assign(freshUser(), { stage: "email", hasAccount: false, email: "", acctEmail: "", siEmail: "", pwHash: "", pwSalt: "", pw: "", pw2: "", displayName: "", handle: "", tab: "home",
+        settingsOpen: false, settingsSec: null, seenAwards: null, emailError: "Pinboard has started fresh. Create a new account to join." }), () => this.persist());
+    }, () => { this._ending = null; this.askSignIn(); });
+  }
+  askSignIn() {
     setTok("");
     this.setState(Object.assign(freshUser(), { stage: "signin", hasAccount: false, acctEmail: "", pwHash: "", pwSalt: "", siEmail: this.state.email || "", toast: "Please sign in again" }), () => this.persist());
   }

@@ -201,7 +201,8 @@
 ## Before launch
 - **Launch reset (Leo's plan, Dec 24). Do not run until Leo says go, right before launch.** Everyone starts over like a new app: delete every account, board, swap, message and related record; member numbers restart at 1, Leo signs up first.
   - Waiting on: sign-up emails getting through Vanderbilt's quarantine, the official pin photos and the official pin list.
-  - Needs building first: (1) a full wipe on the server. Deleting accounts one by one keeps the old member numbers used up, so new ones would not restart at 1. (2) A way to tell phones to drop their saved member list, or old members would still show on phones that had the app. (3) Clearing alert sign-ups tied to old accounts.
+  - Built and rehearsed on a private copy (Dec 24). Server: `launchReset()` in push-worker/worker.js runs once when the worker is deployed with a `LAUNCH_RESET` variable (any new name, e.g. launch-2027), after saving a backup to KV (`backup:before-<name>`, 30 days); no web address triggers it. App: phones notice the reset (`/config` resetAt), drop everything saved from before and show the welcome screen with "Pinboard has started fresh."
+  - Publish the app and server code a few days before launch day so every phone has it; that alone resets nothing.
   - Order on the day: test a sign-up email, back up, wipe, Leo signs up (no. 1), then officers, turn officer badges back on, then everyone else.
   - "Since" on the card follows the sign-up date: before Jan 11 it says Fall 2026, from Jan 11 on Spring 2027.
 - Leo's call (Dec 24): Fall 2026 stays unlocked like Fall 2025 and Spring 2026, since everything gets reset for launch. The Fall 2026 challenge (Open for Business) and its badge are already removed; start Spring 2027 with fresh challenges in Control Center.
