@@ -179,6 +179,12 @@
   9. **Rights and credit.** Confirm the club can use the art in the app and in shared images; how they want
      to be credited (e.g., on the About screen).
 
+## Full test, Dec 24 (30 fake members on a private copy; all deleted afterward)
+- Passed: 80 server checks; every season and All time score, tier and place matched a separate calculation; sign-up with emailed code, logging pins, messages, a full swap and account deletion between two phones; 29 phones syncing at once; the Jan 11 start of Spring 2027; dark mode on a small iPhone; desktop.
+- Fixed: "Waiting for Jordan M.." double period; both people now see "We met and swapped"; no empty "Incoming" heading on Requests.
+- Know: seasons before Spring 2027 don't lock, so Fall 2026 places and tiers can still move as people join, leave or log Fall pins.
+- With 30 members, all Fall 2026 pins together were worth 93 points and every pin 169; most active fakes landed on Gold or Platinum.
+
 ## Later (don't build yet)
 - **Live pin board (corkboard).** Still being designed; open questions for Leo first.
 - **Trading cards.** On hold until Leo sends his changes.
