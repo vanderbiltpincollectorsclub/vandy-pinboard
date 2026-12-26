@@ -179,6 +179,12 @@
   9. **Rights and credit.** Confirm the club can use the art in the app and in shared images; how they want
      to be credited (e.g., on the About screen).
 
+## Full test, Dec 24 (30 fake members on a private copy; all deleted afterward)
+- Passed: 80 server checks; every season and All time score, tier and place matched a separate calculation; sign-up with emailed code, logging pins, messages, a full swap and account deletion between two phones; 29 phones syncing at once; the Jan 11 start of Spring 2027; dark mode on a small iPhone; desktop.
+- Fixed: "Waiting for Jordan M.." double period; both people now see "We met and swapped"; no empty "Incoming" heading on Requests.
+- Know: seasons before Spring 2027 don't lock, so Fall 2026 places and tiers can still move as people join, leave or log Fall pins.
+- With 30 members, all Fall 2026 pins together were worth 93 points and every pin 169; most active fakes landed on Gold or Platinum.
+
 ## Later (don't build yet)
 - **Live pin board (corkboard).** Still being designed; open questions for Leo first.
 - **Trading cards.** On hold until Leo sends his changes.
@@ -193,7 +199,13 @@
 - Club email for sign-in codes, plus asking Vanderbilt IT to allowlist it (codes land in quarantine).
 
 ## Before launch
-- Clear test accounts, messages and swaps from the live server (confirm with Leo first).
+- **Launch reset (Leo's plan, Dec 24). Do not run until Leo says go, right before launch.** Everyone starts over like a new app: delete every account, board, swap, message and related record; member numbers restart at 1, Leo signs up first.
+  - Waiting on: sign-up emails getting through Vanderbilt's quarantine, the official pin photos and the official pin list.
+  - Built and rehearsed on a private copy (Dec 24). Server: `launchReset()` in push-worker/worker.js runs once when the worker is deployed with a `LAUNCH_RESET` variable (any new name, e.g. launch-2027), after saving a backup to KV (`backup:before-<name>`, 30 days); no web address triggers it. App: phones notice the reset (`/config` resetAt), drop everything saved from before and show the welcome screen with "Pinboard has started fresh."
+  - Publish the app and server code a few days before launch day so every phone has it; that alone resets nothing.
+  - Order on the day: test a sign-up email, back up, wipe, Leo signs up (no. 1), then officers, turn officer badges back on, then everyone else.
+  - "Since" on the card follows the sign-up date: before Jan 11 it says Fall 2026, from Jan 11 on Spring 2027.
+- Leo's call (Dec 24): Fall 2026 stays unlocked like Fall 2025 and Spring 2026, since everything gets reset for launch. The Fall 2026 challenge (Open for Business) and its badge are already removed; start Spring 2027 with fresh challenges in Control Center.
 
 ## Design decisions (keep consistent)
 - Fonts: Caprasimo (headings) + Figtree (text). Don't change fonts.
