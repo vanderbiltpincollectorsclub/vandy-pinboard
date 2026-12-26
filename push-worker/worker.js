@@ -243,6 +243,25 @@ const idList = (v, max = 400) => Array.isArray(v) ? v.slice(0, max).map(x => str
 const parse = (t, fb) => { try { const v = JSON.parse(t); return v == null ? fb : v; } catch (e) { return fb; } };
 function rand(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64u(a); }
 async function sha256(text) { return b64u(await crypto.subtle.digest("SHA-256", enc.encode(text))); }
+// Word filter: the same list and rules as the app (index.html BLOCKED), checked here too so it cannot be skipped.
+// The second list is slurs and threats, encoded so they are not spelled out in the code.
+const BLOCKED = ["fuck","fucking","fucker","shit","bullshit","bitch","ass","asshole","bastard","dick","piss","cunt","whore","slut","damn","crap","hell","retard","retarded","stupid","idiot","idiotic","dumb","ugly","loser","trash","freak","jerk","moron","moronic","pathetic","worthless","scum","nasty","gross","suck","sucks","shut up","kill yourself","kys","hate you","i hate you","screw you","go away","nobody likes you"];
+const BLOCKED_MORE = atob("bmlnZ2VyLG5pZ2dhLGZhZ2dvdCxmYWcsa2lrZSxzcGljLGNoaW5rLHdldGJhY2ssdHJhbm55LGdvb2sscmFnaGVhZCxyYXBlLHJhcGlzdCxwb3JuLHNlbmQgbnVkZXMsa2lsbCB5b3U=").split(",");
+function flagged(text) {
+  const plain = String(text || "").normalize("NFKD").replace(/[\u0300-\u036f\u00ad\u200b-\u200f\u2060\ufeff]/g, "").toLowerCase();
+  for (const at of ["o", "a"]) {
+    const norm = plain.replace(/[!|]+(?=[^a-z0-9@$]|$)/g, " ").replace(/@/g, at).replace(/0/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/4/g, "a")
+      .replace(/[5$]/g, "s").replace(/7/g, "t").replace(/[^a-z\s]/g, " ").replace(/(.)\1{2,}/g, "$1$1").replace(/\s+/g, " ").trim();
+    const joined = norm.replace(/\b[a-z](?: [a-z]\b){2,}/g, m => m.replace(/ /g, ""));   // letters spaced out one by one
+    for (const t of new Set([norm, joined])) {
+      const words = t.split(" ");
+      const hit = w => w.includes(" ") ? (" " + t + " ").includes(" " + w + " ") : words.some(x => [w, w + "s", w + "es", w + "ed", w + "ing", w + "er"].includes(x));
+      const w = BLOCKED.find(hit); if (w) return "\u201c" + w + "\u201d";
+      if (BLOCKED_MORE.some(hit)) return "That language";
+    }
+  }
+  return null;
+}
 class HttpError extends Error { constructor(status, msg, extra) { super(msg); this.status = status; this.extra = extra; } }
 const fail = (status, msg, extra) => { throw new HttpError(status, msg, extra); };
 
@@ -432,6 +451,10 @@ export class Club {
     if (!name) fail(400, "Add a display name.");
     if (!/^@[a-z0-9_.]{2,20}$/.test(handle)) fail(400, "Handles use 2–20 letters, numbers, dots or underscores.");
     if (RESERVED.indexOf(handle.slice(1)) > -1 || RESERVED.indexOf(name.toLowerCase().replace(/[^a-z]/g, "")) > -1) fail(400, "That name is reserved for club officers.");
+    // only when it is new or changed, so everyday board syncs never get stuck on an older name
+    const was = selfId ? this.row("SELECT name, handle FROM users WHERE id = ?", selfId) || {} : {};
+    const hit = (name !== was.name && flagged(name)) || (handle !== was.handle && flagged(handle.slice(1)));
+    if (hit) fail(400, hit + " isn't allowed in a profile.");
     const taken = this.row("SELECT id FROM users WHERE handle = ? AND deleted = 0 AND id != ?", handle, selfId || "");
     if (taken) fail(409, "That handle is taken. Try another.", { field: "handle" });
     const cy = Number(b.classYear), role = ["grad", "postdoc", "faculty", "staff"].indexOf(b.classYear) > -1 ? b.classYear : null;
@@ -440,7 +463,7 @@ export class Club {
   boardFields(b) {
     const counts = {}; if (b.extraCounts && typeof b.extraCounts === "object") for (const k of Object.keys(b.extraCounts).slice(0, 400)) { const n = Math.round(Number(b.extraCounts[k])); if (n >= 1 && n <= 9) counts[str(k, 64)] = n; }
     return { owned: JSON.stringify(idList(b.owned)), wants: JSON.stringify(idList(b.wants)), extras: JSON.stringify(idList(b.extras)), counts: JSON.stringify(counts),
-      history: JSON.stringify(Array.isArray(b.history) ? b.history.slice(0, 200) : []), instagram: str(b.instagram, 31), fav: b.favoritePin ? str(b.favoritePin, 64) : null };
+      history: JSON.stringify(Array.isArray(b.history) ? b.history.slice(0, 200) : []), instagram: (ig => flagged(ig.replace(/^@/, "")) ? "" : ig)(str(b.instagram, 31)), fav: b.favoritePin ? str(b.favoritePin, 64) : null };
   }
   async hashPw(pwKey, salt) { return sha256(salt + ":" + pwKey); }
   checkPwKey(k) { if (typeof k !== "string" || !/^[A-Za-z0-9_-]{40,64}$/.test(k)) fail(400, "Bad password data. Update Pinboard and try again."); return k; }
@@ -860,6 +883,7 @@ export class Club {
         if (!to || to.id === u.id) fail(404, "That collector isn't on Pinboard anymore.");
         if (this.blockedEither(u.id, to.id)) fail(403, "You can't message this collector.");
         const text = str(body.text, 600); if (!text) fail(400, "Write a message first.");
+        const hit = flagged(text); if (hit) fail(400, "Not sent. " + hit + " isn't allowed here. Reword it and try again.");
         const t = this.now();
         this.run("INSERT INTO messages (from_id, to_id, pin, body, created) VALUES (?, ?, ?, ?, ?)", u.id, to.id, str(body.pin, 64) || null, text, t);
         const id = this.row("SELECT last_insert_rowid() AS id").id;
@@ -885,6 +909,7 @@ export class Club {
         if (this.blockedEither(u.id, to.id)) fail(403, "You can't send swaps to this collector.");
         const give = idList(body.give, 20), get = idList(body.get, 20);
         if (!give.length && !get.length) fail(400, "Pick at least one pin.");
+        const hit = flagged(str(body.note, 200)); if (hit) fail(400, "Not sent. " + hit + " isn't allowed in a note. Reword it and try again.");
         const open = this.row("SELECT id FROM swaps WHERE from_id = ? AND to_id = ? AND status = 'pending'", u.id, to.id);
         const t = this.now();
         if (open) this.run("UPDATE swaps SET give = ?, get = ?, note = ?, updated = ? WHERE id = ?", JSON.stringify(give), JSON.stringify(get), str(body.note, 200), t, open.id);

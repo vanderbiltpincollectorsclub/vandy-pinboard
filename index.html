@@ -3507,7 +3507,7 @@ function normId(s) {
     .replace(/[^a-z]/g, "");
 }
 function flagged(text) {
-  const norm = text.toLowerCase()
+  const norm = text.toLowerCase().replace(/[!|]+(?=[^a-z0-9@$]|$)/g, " ")   // "word!" is punctuation, "sh!t" is a letter
     .replace(/[0@]/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/4/g, "a")
     .replace(/[5$]/g, "s").replace(/7/g, "t").replace(/[^a-z\s]/g, " ")
     .replace(/(.)\1{2,}/g, "$1$1").replace(/\s+/g, " ").trim();
@@ -3822,7 +3822,7 @@ class Component extends DCLogic {
     if (!raw) return { ok: false, msg: "", tone: "idle" };
     if (kind === "handle" && norm.length < 3) return { ok: false, msg: "Handles need at least 3 characters.", tone: "bad" };
     if (kind === "name" && raw.length < 2) return { ok: false, msg: "Enter your name.", tone: "bad" };
-    const hit = flagged(raw);
+    const hit = flagged(raw.replace(/^@/, ""));
     if (hit) return { ok: false, msg: "“" + hit + "” isn't allowed in a profile.", tone: "bad" };
     if (RESERVED.indexOf(norm) !== -1) return { ok: false, msg: "That name is reserved for club officers.", tone: "bad" };
     const taken = OTHERS.some(c => normId(kind === "handle" ? c.handle : c.name) === norm);
